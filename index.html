@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Future Minds</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Subject Selection Screen -->
+        <div id="subject-screen" class="screen active">
+            <h1 class="glitch" data-text="FUTURE MINDS">FUTURE MINDS</h1>
+            <p class="subtitle">Choose your path to leadership!</p>
+            
+            <div class="grade-selection">
+                <button class="btn-grade" data-subject="numeracy">🔢 Numeracy (Math & Logic)</button>
+                <button class="btn-grade" data-subject="literacy">📚 Literacy (Words & Reading)</button>
+            </div>
+        </div>
+
+        <!-- Grade Selection Screen -->
+        <div id="start-screen" class="screen hidden">
+            <h1 class="glitch" id="subject-title" data-text="NUMERACY">NUMERACY</h1>
+            <p class="subtitle">Select your rank to begin!</p>
+            
+            <div class="grade-selection">
+                <button class="btn-grade" data-grade="1">Grade 1 (Rookie)</button>
+                <button class="btn-grade" data-grade="2">Grade 2 (Genin)</button>
+                <button class="btn-grade" data-grade="3">Grade 3 (Pro)</button>
+                <button class="btn-grade" data-grade="4">Grade 4 (Sigma)</button>
+                <button class="btn-grade" data-grade="5">Grade 5 (Hokage)</button>
+            </div>
+            <button id="btn-back-subject" class="btn-small" style="margin-top: 20px;">Back to Subjects</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen hidden">
+            <div class="header">
+                <div class="stats">
+                    <span id="score-display">Score: 0</span>
+                    <span id="streak-display">🔥 Streak: 0</span>
+                </div>
+                <button id="btn-quit" class="btn-small">Quit</button>
+            </div>
+
+            <div class="mentor-container">
+                <div class="mentor-avatar" id="mentor-avatar">🦊</div>
+                <div class="mentor-speech" id="mentor-speech">Let's go! Dattebayo!</div>
+            </div>
+
+            <div class="question-container glass-panel">
+                <h2 id="question-text">Loading question...</h2>
+                <div id="options-container" class="options-grid">
+                    <!-- Buttons injected via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Pop-up Overlay for Memes -->
+        <div id="meme-overlay" class="overlay hidden">
+            <div class="meme-content glass-panel">
+                <h2 id="meme-text">SHEESH!</h2>
+                <button id="btn-continue" class="btn-large">Next Level</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
