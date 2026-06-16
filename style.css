@@ -284,3 +284,14 @@ button {
     #question-text { font-size: 1.5rem; }
     .options-grid { grid-template-columns: 1fr; }
 }
+
+.dedication {
+    margin-top: 50px;
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.7);
+    font-style: italic;
+    text-align: center;
+    line-height: 1.5;
+    letter-spacing: 1px;
+    animation: popIn 1s ease 0.5s both;
+}
