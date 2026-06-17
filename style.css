@@ -23,13 +23,14 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    overflow: hidden;
+    overflow-x: hidden;
 }
 
 #app {
     width: 100%;
     max-width: 800px;
-    height: 100vh;
+    min-height: 100vh;
+    height: auto;
     position: relative;
     padding: 20px;
     display: flex;
