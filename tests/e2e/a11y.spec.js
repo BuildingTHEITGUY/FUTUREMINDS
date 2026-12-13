@@ -4,8 +4,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { openHome, startRound, trackErrors } from './helpers.js';
 
-// WCAG 2.2 Level A and AA. Pre-existing violations are reported and written to
-// a11y-report/violations.json. They do not fail the run until A11Y_ENFORCE=1.
+// WCAG 2.2 Level A and AA. Findings are written to a11y-report/violations.json.
+// Definite violations fail the run when A11Y_ENFORCE=1, which CI sets.
 const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const ENFORCE = process.env.A11Y_ENFORCE === '1';
 

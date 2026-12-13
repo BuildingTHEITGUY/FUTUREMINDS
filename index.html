@@ -4,75 +4,77 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Future Minds</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="app">
-        <!-- Subject Selection Screen -->
-        <div id="subject-screen" class="screen active">
-            <h1 class="glitch" data-text="FUTURE MINDS">FUTURE MINDS</h1>
-            <p class="subtitle">Choose your path to leadership!</p>
-            
-            <div class="grade-selection">
-                <button class="btn-grade" data-subject="numeracy">🔢 Numeracy (Math & Logic)</button>
-                <button class="btn-grade" data-subject="literacy">📚 Literacy (Words & Reading)</button>
-            </div>
-            
-            <div class="dedication">
-                Dedicated with boundless love to my sons, Aseem & Aakif. <br> — Dad ❤️
-            </div>
-        </div>
+    <div id="page">
+        <a class="skip-link" href="#app">Skip to content</a>
+        <main id="app">
+            <section id="subject-screen" class="screen active" aria-labelledby="home-title">
+                <h1 id="home-title" class="title" tabindex="-1">FUTURE MINDS</h1>
+                <p class="subtitle">Choose your path to leadership!</p>
 
-        <!-- Grade Selection Screen -->
-        <div id="start-screen" class="screen hidden">
-            <h1 class="glitch" id="subject-title" data-text="NUMERACY">NUMERACY</h1>
-            <p class="subtitle">Select your rank to begin!</p>
-            
-            <div class="grade-selection">
-                <button class="btn-grade" data-grade="1">Grade 1 (Rookie)</button>
-                <button class="btn-grade" data-grade="2">Grade 2 (Genin)</button>
-                <button class="btn-grade" data-grade="3">Grade 3 (Pro)</button>
-                <button class="btn-grade" data-grade="4">Grade 4 (Sigma)</button>
-                <button class="btn-grade" data-grade="5">Grade 5 (Hokage)</button>
-            </div>
-            <button id="btn-back-subject" class="btn-small" style="margin-top: 20px;">Back to Subjects</button>
-        </div>
+                <nav class="grade-selection" aria-label="Choose a subject">
+                    <button class="btn-grade" type="button" data-subject="numeracy"><span aria-hidden="true">🔢 </span>Numeracy (Math &amp; Logic)</button>
+                    <button class="btn-grade" type="button" data-subject="literacy"><span aria-hidden="true">📚 </span>Literacy (Words &amp; Reading)</button>
+                </nav>
 
-        <!-- Game Screen -->
-        <div id="game-screen" class="screen hidden">
-            <div class="header">
-                <div class="stats">
-                    <span id="score-display">Score: 0</span>
-                    <span id="streak-display">🔥 Streak: 0</span>
+                <p class="dedication">
+                    Dedicated with boundless love to my sons, Aseem &amp; Aakif. <br> — Dad ❤️
+                </p>
+            </section>
+
+            <section id="start-screen" class="screen hidden" aria-labelledby="subject-title">
+                <h1 class="title" id="subject-title" tabindex="-1">NUMERACY</h1>
+                <p class="subtitle">Select your rank to begin!</p>
+
+                <nav class="grade-selection" aria-label="Choose a grade">
+                    <button class="btn-grade" type="button" data-grade="1">Grade 1 (Rookie)</button>
+                    <button class="btn-grade" type="button" data-grade="2">Grade 2 (Genin)</button>
+                    <button class="btn-grade" type="button" data-grade="3">Grade 3 (Pro)</button>
+                    <button class="btn-grade" type="button" data-grade="4">Grade 4 (Sigma)</button>
+                    <button class="btn-grade" type="button" data-grade="5">Grade 5 (Hokage)</button>
+                </nav>
+                <button id="btn-back-subject" class="btn-small" type="button">Back to Subjects</button>
+            </section>
+
+            <section id="game-screen" class="screen hidden" aria-labelledby="game-heading">
+                <header class="header">
+                    <div class="header-status">
+                        <h1 id="game-heading" class="game-heading" tabindex="-1">Numeracy</h1>
+                        <div class="stats" aria-live="polite">
+                            <span id="score-display">Score: 0</span>
+                            <span id="streak-display"><span aria-hidden="true">🔥</span> <span id="streak-text">Streak: 0</span></span>
+                        </div>
+                    </div>
+                    <button id="btn-quit" class="btn-small" type="button">Quit</button>
+                </header>
+
+                <div class="mentor-container">
+                    <div class="mentor-avatar" id="mentor-avatar" aria-hidden="true">🦊</div>
+                    <p class="mentor-speech" id="mentor-speech">Let's go! Dattebayo!</p>
                 </div>
-                <button id="btn-quit" class="btn-small">Quit</button>
-            </div>
 
-            <div class="mentor-container">
-                <div class="mentor-avatar" id="mentor-avatar">🦊</div>
-                <div class="mentor-speech" id="mentor-speech">Let's go! Dattebayo!</div>
-            </div>
-
-            <div class="question-container glass-panel">
-                <h2 id="question-text">Loading question...</h2>
-                <div id="options-container" class="options-grid">
-                    <!-- Buttons injected via JS -->
+                <div class="question-container">
+                    <h2 id="question-text" tabindex="-1" aria-describedby="answer-help">Loading question...</h2>
+                    <p id="answer-help" class="answer-help">Press 1, 2, 3, or 4, or tap an answer.</p>
+                    <div id="options-container" class="options-grid" role="group" aria-labelledby="question-text">
+                        <!-- Buttons injected via JS -->
+                    </div>
+                    <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+                    <button id="btn-next" class="btn-large hidden" type="button" disabled>Next</button>
                 </div>
-                <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
-                <button id="btn-next" class="btn-large hidden" type="button" disabled>Next</button>
-            </div>
-        </div>
+            </section>
+        </main>
+    </div>
 
-        <!-- Pop-up Overlay for Memes -->
-        <div id="meme-overlay" class="overlay hidden">
-            <div class="meme-content glass-panel">
-                <h2 id="meme-text">SHEESH!</h2>
-                <button id="btn-continue" class="btn-large">Next Level</button>
-            </div>
+    <div id="meme-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="meme-text">
+        <div class="meme-content">
+            <h2 id="meme-text" tabindex="-1">SHEESH!</h2>
+            <button id="btn-continue" class="btn-large" type="button">Next Level</button>
         </div>
     </div>
-    
+
     <script type="module" src="js/main.js"></script>
 </body>
 </html>
