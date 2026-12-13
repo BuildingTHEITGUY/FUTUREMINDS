@@ -2,19 +2,16 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { GENERATORS, combinations, generate, loadGame, showQuestion } from '../helpers/game.js';
 
 /**
- * Safety net for the question generators as they work today.
+ * Safety net for the question generators.
  *
- * Passing tests cover every roll of Math.random the generators can make.
- * They lock behavior that is already true, so a later refactor (splitting
- * app.js, new wording that is meant to stay equivalent) cannot silently
- * change an answer.
+ * The dice tests cover every roll of Math.random the parameter generators
+ * can make. They lock the wording and the answer, so a later refactor
+ * cannot silently change what a child is asked.
  *
- * Skipped tests are known bugs. The body is the behavior the game should
- * have, and the current code does not. Leave them skipped until the
- * generator fix — do not edit them to match today's output.
- * createQuestionObj() hides some of these by dropping duplicate choices and
- * inserting a random number near the answer, so a green run of the passing
- * tests is not a clean bill of health.
+ * Grade 2's fourth choice is answer + 1 when the step is 2, because
+ * answer + 2 is the same number as one step too far. Grade 3 only keeps
+ * equations with one true operator, and deals +, -, x, and ÷. Grade 5
+ * skips triples whose designed choices are not four different numbers.
  */
 
 let dom;
@@ -56,7 +53,7 @@ function applyOperator(op, a, b) {
 }
 
 describe('script load', () => {
-  it('evaluates the classic script and exposes every generator', () => {
+  it('exposes every generator used by the page', () => {
     for (const name of GENERATORS) {
       expect(typeof dom.window[name]).toBe('function');
     }
@@ -124,18 +121,17 @@ describe('numeracy grade 2', () => {
   });
 
   // Step 2 makes `answer + step` the same number as `answer + 2`.
-  // Example: "2, 4, 6, 8, ?" builds the choice list 10, 9, 12, 12.
-  // createQuestionObj drops the duplicate and inserts a random integer
-  // near the answer, so the child does not see the four designed choices.
-  // 5 of the 15 rolls (every sequence whose step is 2) do this.
-  it.skip('TODO(bug): grade 2 choices are the four designed numbers, with no duplicates', () => {
+  // That choice is the other off-by-one instead: "2, 4, 6, 8, ?" is 10,
+  // with choices 10, 9, 12, 11.
+  it('grade 2 choices are the four designed numbers, with no duplicates', () => {
     const collisions = [];
     for (const sequence of combinations([5, 3])) {
       const question = generate(dom, 'generateNumGrade2', sequence);
       const terms = question.text.match(/\d+/g).map(Number);
       const step = terms[1] - terms[0];
       const answer = Number(question.correct);
-      const intended = [answer, answer - 1, answer + step, answer + 2];
+      const fourth = step === 2 ? answer + 1 : answer + 2;
+      const intended = [answer, answer - 1, answer + step, fourth];
       if (new Set(intended).size !== 4 || sorted(question.options).join() !== sorted(intended).join()) {
         collisions.push(`${question.text} intended [${intended.join(', ')}] shown [${question.options.join(', ')}]`);
       }
@@ -164,8 +160,7 @@ describe('numeracy grade 3', () => {
     }
   });
 
-  // The result on the right is always a * b, so the keyed answer is always "x".
-  it.skip('TODO(bug): grade 3 does not always ask for multiplication', () => {
+  it('grade 3 does not always ask for multiplication', () => {
     const used = new Set();
     for (const sequence of combinations([5, 5])) {
       used.add(generate(dom, 'generateNumGrade3', sequence).correct);
@@ -173,8 +168,8 @@ describe('numeracy grade 3', () => {
     expect(used.size).toBeGreaterThan(1);
   });
 
-  // 2 [ ? ] 2 = 4 is true for both + and x. The game keys "x" and marks "+" wrong.
-  it.skip('TODO(bug): grade 3 equations have exactly one true operator', () => {
+  // 2 [ ? ] 2 = 4 is true for both + and x, so that equation is not asked.
+  it('grade 3 equations have exactly one true operator', () => {
     const collisions = [];
     for (const sequence of combinations([5, 5])) {
       const question = generate(dom, 'generateNumGrade3', sequence);
@@ -240,15 +235,10 @@ describe('numeracy grade 5', () => {
   });
 
   // Designed choices are [true total, left-to-right total, true total + c,
-  // left-to-right total - b]. On 15 of 60 rolls two of those numbers match.
-  // On 5 of those, a distractor equals the true total, so the list does not
-  // contain exactly one correct answer before de-duplication.
-  // Examples:
-  //   2 + 2 x 2 → 6, 8, 8, 6
-  //   2 + 4 x 3 → 14, 18, 17, 14  (14 is correct, and it appears twice)
-  //   3 + 3 x 3 → 12, 18, 15, 15
-  // The duplicate is dropped and a random integer near the answer replaces it.
-  it.skip('TODO(bug): grade 5 choices are the four designed numbers, with the true total exactly once', () => {
+  // left-to-right total - b]. Triples where those are not four different
+  // numbers (2 + 2 x 2, 2 + 4 x 3, 3 + 3 x 3, and the rest of that family)
+  // are not asked. A rejected roll is replaced by another triple that is.
+  it('grade 5 choices are the four designed numbers, with the true total exactly once', () => {
     const collisions = [];
     for (const sequence of combinations([5, 4, 3])) {
       const question = generate(dom, 'generateNumGrade5', sequence);
@@ -295,12 +285,22 @@ describe('literacy', () => {
         answer: 'I',
         options: ['I', 'A', 'E', 'U'],
       },
+      {
+        text: 'Find the missing letter for: H_T (Warm)',
+        answer: 'O',
+        options: ['O', 'A', 'E', 'I'],
+      },
+      {
+        text: 'Find the missing letter for: P_G (Oink)',
+        answer: 'I',
+        options: ['I', 'A', 'E', 'U'],
+      },
     ],
     generateLitGrade2: [
       {
-        text: "Which word rhymes with 'NINJA'?",
-        answer: 'Ginja',
-        options: ['Ginja', 'Turtle', 'Sword', 'Naruto'],
+        text: "Which word rhymes with 'STAR'?",
+        answer: 'Car',
+        options: ['Car', 'Sun', 'Sky', 'Moon'],
       },
       {
         text: "Which word rhymes with 'COOK'?",
@@ -311,6 +311,21 @@ describe('literacy', () => {
         text: "Which is the opposite of 'FAST'?",
         answer: 'Slow',
         options: ['Slow', 'Quick', 'Speed', 'Run'],
+      },
+      {
+        text: "Which word rhymes with 'BLUE'?",
+        answer: 'Shoe',
+        options: ['Shoe', 'Red', 'Green', 'Color'],
+      },
+      {
+        text: "Which word rhymes with 'CAKE'?",
+        answer: 'Snake',
+        options: ['Snake', 'Bread', 'Pie', 'Cookie'],
+      },
+      {
+        text: "Which is the opposite of 'HOT'?",
+        answer: 'Cold',
+        options: ['Cold', 'Warm', 'Boiling', 'Fire'],
       },
     ],
     generateLitGrade3: [
@@ -327,7 +342,22 @@ describe('literacy', () => {
       {
         text: 'Eye is to See as Ear is to...?',
         answer: 'Hear',
-        options: ['Hear', 'Listen', 'Sound', 'Loud'],
+        options: ['Hear', 'Smell', 'Sound', 'Loud'],
+      },
+      {
+        text: 'Day is to Night as Light is to...?',
+        answer: 'Dark',
+        options: ['Dark', 'Bright', 'Sun', 'Lamp'],
+      },
+      {
+        text: 'Fish is to Swim as Bird is to...?',
+        answer: 'Fly',
+        options: ['Fly', 'Sky', 'Nest', 'Wing'],
+      },
+      {
+        text: 'Puppy is to Dog as Kitten is to...?',
+        answer: 'Cat',
+        options: ['Cat', 'Mouse', 'Fish', 'Milk'],
       },
     ],
     generateLitGrade4: [
@@ -346,6 +376,21 @@ describe('literacy', () => {
         answer: 'Very Tired',
         options: ['Very Tired', 'Angry', 'Happy', 'Hungry'],
       },
+      {
+        text: "Identify the VERB: 'Sakura studies every night.'",
+        answer: 'studies',
+        options: ['studies', 'Sakura', 'every', 'night'],
+      },
+      {
+        text: "What does 'ENORMOUS' mean?",
+        answer: 'Very Big',
+        options: ['Very Big', 'Tiny', 'Angry', 'Fast'],
+      },
+      {
+        text: "If someone is 'BRAVE', they are...?",
+        answer: 'Not Afraid',
+        options: ['Not Afraid', 'Sleepy', 'Hungry', 'Lost'],
+      },
     ],
     generateLitGrade5: [
       {
@@ -362,6 +407,21 @@ describe('literacy', () => {
         text: 'Choose the correct spelling:',
         answer: 'Definitely',
         options: ['Definitely', 'Definatly', 'Definately', 'Definitly'],
+      },
+      {
+        text: "Choose the correct spelling of the word that means 'for a reason':",
+        answer: 'Because',
+        options: ['Because', 'Becuase', 'Becouse', 'Beacuse'],
+      },
+      {
+        text: "Read: 'He practiced his kicks every morning before school, even when it was cold.' What is his main trait?",
+        answer: 'Dedicated',
+        options: ['Dedicated', 'Lazy', 'Careless', 'Bored'],
+      },
+      {
+        text: "Read: 'The map was torn, so she checked the sun and kept walking until the river appeared.' What can we infer?",
+        answer: 'She found her way',
+        options: ['She found her way', 'She is lost forever', 'She hates walking', 'She cannot read'],
       },
     ],
   };
