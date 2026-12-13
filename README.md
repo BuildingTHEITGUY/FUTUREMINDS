@@ -47,6 +47,32 @@ To add a mission, open `js/mission-catalog.js` and copy one object:
 
 The badge sentences live in `badges` in `js/missions.js`. The first finished mission for a virtue awards that badge. A later mission for the same virtue does not award a second one.
 
+## Hands-on questions
+
+Some skills ask the child to build the answer, not only to pick it. The idea follows Jerome Bruner's move from action, to picture, to symbol, which Singapore maths teaches as concrete, pictorial, then abstract (CPA). A number line, base-ten blocks, a bar model, and a fraction bar are the concrete and pictorial steps. The usual four-choice question is still there in the same skill, for the abstract step.
+
+The same idea is in Universal Design for Learning: offer more than one way to answer. A child can drag, tap, or use the keyboard. Arrow keys move. Enter or Space picks up, drops, or selects. A Check button marks the answer. Nothing is drag-only.
+
+The six types are:
+
+- **Number line.** Move a marker to a whole number, a negative, a fraction, or a decimal.
+- **Base-ten blocks.** Add, remove, and trade hundreds, tens, and ones.
+- **Bar model.** Set the missing part of a part-whole or comparison bar.
+- **Fraction bar.** Shade equal parts, match an equivalent fraction, or tap the larger bar.
+- **Drag word.** Put words in sentence order, or drop a word into a gap.
+- **Tap word.** Tap a noun, a verb, a mistake, or the place a punctuation mark is missing.
+
+A wrong Check shows a hint and a small visual clue, such as a mark on the tens or one shaded part. A second try can still be right. Only a correct first try adds mastery credit, the same rule as every other question. The grade quick start stays on multiple choice, because a hands-on model takes longer than a placement answer.
+
+To add a hands-on question:
+
+1. Open `js/questions/hands-on/pools.js` and add an item to a skill's list, or add a new list.
+2. Set `type` to one of `number-line`, `base-ten`, `bar-model`, `fraction-bar`, `drag-word`, or `tap-word`.
+3. Give it a unique question, a hint that does not give the whole answer, and an explanation. Copy a neighbour in the same list for the fields that type needs.
+4. Keep at least one multiple-choice question in that skill's list.
+5. If it is a new skill, add one object in `js/questions/hands-on/catalog.js` with the same id, a year, a strand, and a prerequisite that is not from a later year.
+6. Run `npm test`.
+
 ## Run it locally
 
 ```bash
@@ -86,7 +112,7 @@ npx playwright install --with-deps chromium
 
 ### Question rules
 
-Every question has four different choices and one keyed answer. The other three are plausible misses: an off-by-one, the left-to-right total, a near-synonym.
+Every multiple-choice question has four different choices and one keyed answer. The other three are plausible misses: an off-by-one, the left-to-right total, a near-synonym. Hands-on questions, described below, check the model the child built instead of a list of choices.
 
 - **Grade 2** still counts in steps of 2, 3, and 4. When the step is 2, the extra choice is the other off-by-one (`2, 4, 6, 8, ?` offers 10, 9, 12, and 11).
 - **Grade 3** deals `+`, `-`, `x`, and `÷` about equally often, and skips equations that two of those solve (`2 [ ? ] 2 = 4`, `4 [ ? ] 2 = 2`).

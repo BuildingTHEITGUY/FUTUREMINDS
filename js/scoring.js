@@ -1,3 +1,5 @@
+import { answerIsCorrect } from "./items/registry.js";
+
 // One place for "was that right, and what happens next".
 // A miss on the first try keeps the score and the streak and offers the
 // hint. A second try that works scores 5 and keeps the streak. A second
@@ -5,7 +7,7 @@
 // still scores 10 plus the streak bonus and celebrates every third one.
 export function applyAnswer(state, selected) {
     const question = state.currentQuestion;
-    const correct = selected === question.correct;
+    const correct = answerIsCorrect(question, selected);
     const attempt = state.attempt ?? 0;
 
     if (correct) {

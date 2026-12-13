@@ -7,6 +7,7 @@ const game = createGame(document);
 // classic script left them in scope.
 window.currentState = game.state;
 window.showMeme = game.showMeme;
+window.serveHandsOn = game.previewQuestion;
 for (const name of GENERATORS) {
     window[name] = generators[name];
 }

@@ -28,9 +28,10 @@ test('the skill map shows every year and starts an open skill', async ({ page })
   await expect(page.locator('#game-screen')).toBeHidden();
   await expect(page.locator('#map-screen')).toBeVisible();
 
-  await learning.focus();
+  const takeAway = page.locator('#map-board button[data-skill="num-y1-take-away"]');
+  await takeAway.focus();
   await expect(page.locator('#map-detail')).not.toHaveText('');
-  await learning.click();
+  await takeAway.click();
   await expect(page.locator('#game-screen')).toBeVisible();
   await expect(page.locator('#skill-label')).toContainText('Skill:');
   await expect(page.locator('#options-container .btn-option')).toHaveCount(4);

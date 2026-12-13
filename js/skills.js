@@ -10,11 +10,14 @@
 //    a skill with no questions, and a Year 1–5 question that is not in
 //    exactly one skill.
 
+import { itemProblem } from "./items/registry.js";
+import { migrateQuestionBags } from "./mastery.js";
+import { upperEnglish } from "./questions/english/upper.js";
+import { handsOnSkills } from "./questions/hands-on/catalog.js";
+import { handsOnPool } from "./questions/hands-on/pools.js";
 import { poolFor } from "./questions/index.js";
 import { literacyBanks } from "./questions/literacy.js";
-import { upperEnglish } from "./questions/english/upper.js";
 import { upperMathsPool } from "./questions/upper-maths.js";
-import { migrateQuestionBags } from "./mastery.js";
 
 export const STRANDS = {
     numeracy: [
@@ -354,6 +357,8 @@ export const skills = [
     ),
 ];
 
+skills.push(...handsOnSkills);
+
 const byId = new Map(skills.map((skill) => [skill.id, skill]));
 
 export function skillById(id) {
@@ -368,6 +373,7 @@ export function strandLabel(subject, strand) {
 }
 
 function asPlayable(item) {
+    if (item && typeof item.type === "string" && item.type !== "multiple-choice") return { ...item };
     return {
         text: item.text,
         correct: item.correct ?? item.answer,
@@ -415,6 +421,7 @@ export function poolForSkill(skill) {
         return upperEnglish.filter((item) => item.topic === source.topic).map(asPlayable);
     }
     if (source.kind === "upper-maths") return upperMathsPool(source.pool).map(asPlayable);
+    if (source.kind === "hands-on") return handsOnPool(source.activity).map(asPlayable);
     throw new Error(`Unknown source for ${skill.id}`);
 }
 
@@ -433,6 +440,10 @@ export function migrateStoredBags(storage) {
 }
 
 function fairProblem(skill, item) {
+    if (item?.type && item.type !== "multiple-choice") {
+        const problem = itemProblem(item);
+        return problem ? `${skill.id} ${problem}: ${item.text}` : null;
+    }
     const options = (item.options || []).map(String);
     if (options.length !== 4 || new Set(options).size !== 4) return `${skill.id} needs 4 different choices: ${item.text}`;
     if (!options.includes(String(item.correct))) return `${skill.id} key is missing: ${item.text}`;

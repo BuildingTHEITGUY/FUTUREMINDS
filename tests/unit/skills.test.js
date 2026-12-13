@@ -51,7 +51,8 @@ describe('skill graph', () => {
   it('keeps borrowed names out of every skill question', () => {
     for (const skill of skills) {
       for (const item of poolForSkill(skill)) {
-        const blob = `${item.text} ${item.options.join(' ')} ${item.hint} ${item.explanation}`;
+        const choices = Array.isArray(item.options) ? item.options.join(' ') : '';
+        const blob = `${item.text} ${choices} ${item.hint} ${item.explanation}`;
         expect(violationsIn(blob), `${skill.id}: ${item.text}`).toEqual([]);
       }
     }

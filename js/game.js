@@ -1,5 +1,7 @@
 import { createBag } from "./bag.js";
 import { cast, castIntro, cheers, gradeLabel, portrait, ranks, valueLine } from "./cast.js";
+import { forPlacement } from "./items/registry.js";
+import { isHandsOn, itemHelp, mountItem } from "./items/mount.js";
 import { renderSkillMap, showMapGuide } from "./map-view.js";
 import { mountMissions, renderBadges } from "./mission-play.js";
 import { loadMissions } from "./missions.js";
@@ -71,7 +73,10 @@ export function createGame(doc, storage) {
     const scoreDisplay = doc.getElementById("score-display");
     const streakText = doc.getElementById("streak-text");
     const questionText = doc.getElementById("question-text");
+    const answerHelp = doc.getElementById("answer-help");
     const optionsContainer = doc.getElementById("options-container");
+    let itemHandle = null;
+    let handsBusy = false;
     const mentorSpeech = doc.getElementById("mentor-speech");
     const mentorAvatar = doc.getElementById("mentor-avatar");
     const mentorName = doc.getElementById("mentor-name");
@@ -137,8 +142,25 @@ export function createGame(doc, storage) {
 
     function displayQuestion(question) {
         questionText.innerText = question.text;
-        optionsContainer.innerHTML = "";
+        optionsContainer.replaceChildren();
+        itemHandle = null;
+        handsBusy = false;
         clearFeedback();
+        if (isHandsOn(question)) {
+            if (answerHelp) answerHelp.textContent = itemHelp(question);
+            optionsContainer.dataset.itemType = question.type;
+            optionsContainer.classList.add("hands-on-host");
+            itemHandle = mountItem(doc, optionsContainer, question, {
+                onCheck(widgetState) {
+                    settleHandsOn(widgetState);
+                },
+            });
+            if (!gameScreen.classList.contains("hidden")) moveFocus(questionText);
+            return;
+        }
+        if (answerHelp) answerHelp.textContent = "Press 1, 2, 3, or 4, or tap an answer.";
+        delete optionsContainer.dataset.itemType;
+        optionsContainer.classList.remove("hands-on-host");
         question.options.forEach((option, index) => {
             const button = doc.createElement("button");
             button.type = "button";
@@ -203,7 +225,7 @@ export function createGame(doc, storage) {
         const input = scheduleInput();
         if (useGradeBag(input)) {
             const year = input.focusYear;
-            const pool = poolFor(input.subject, year);
+            const pool = forPlacement(poolFor(input.subject, year));
             const spec = bag.next(input.subject, year, pool);
             const skill = skillForQuestion(input.subject, year, spec);
             if (!skill) throw new Error(`No skill for ${input.subject} grade ${year}: ${spec.text}`);
@@ -306,6 +328,7 @@ export function createGame(doc, storage) {
         }
 
         if (gameScreen.classList.contains("hidden") || event.repeat) return;
+        if (isHandsOn(state.currentQuestion)) return;
         const index = "1234".indexOf(event.key);
         if (index === -1) return;
         const button = optionButtons()[index];
@@ -314,10 +337,7 @@ export function createGame(doc, storage) {
         handleAnswer(button, button.dataset.choice);
     }
 
-    function handleAnswer(button, selected) {
-        if (button.disabled) return;
-        const firstTry = (state.attempt ?? 0) === 0;
-        const result = applyAnswer(state, selected);
+    function noteOutcome(result, firstTry) {
         const outcome = state.currentSkillId
             ? recordAnswer(progress, {
                 skillId: state.currentSkillId,
@@ -331,6 +351,47 @@ export function createGame(doc, storage) {
         const cheer = outcome?.newlyMastered ? masteryCheer(skillById(state.currentSkillId)) : "";
         mentorSpeech.innerText = cheer || result.speech;
         updateStats();
+        return cheer;
+    }
+
+    function settleHandsOn(widgetState) {
+        if (handsBusy || !itemHandle || !state.currentQuestion) return;
+        const firstTry = (state.attempt ?? 0) === 0;
+        const result = applyAnswer(state, widgetState);
+        const cheer = noteOutcome(result, firstTry);
+        if (result.correct) {
+            handsBusy = true;
+            itemHandle.lock();
+            setFeedback("ok", cheer ? `Correct! ${cheer}` : "Correct!");
+            const view = doc.defaultView;
+            if (view) {
+                view.setTimeout(() => {
+                    handsBusy = false;
+                    if (cheer) showMeme(cheer);
+                    else if (result.celebrate) showMeme();
+                    else generateQuestion();
+                }, result.delay);
+            }
+            return;
+        }
+        if (result.retry) {
+            itemHandle.showHint();
+            setFeedback("hint", `Not quite. Hint: ${result.hint}`);
+            return;
+        }
+        handsBusy = true;
+        itemHandle.reveal();
+        setFeedback("explain", `The answer is ${state.currentQuestion.correct}. ${result.explanation}`);
+        nextButton.disabled = false;
+        nextButton.classList.remove("hidden");
+        moveFocus(nextButton);
+    }
+
+    function handleAnswer(button, selected) {
+        if (button.disabled) return;
+        const firstTry = (state.attempt ?? 0) === 0;
+        const result = applyAnswer(state, selected);
+        const cheer = noteOutcome(result, firstTry);
 
         if (result.correct) {
             for (const optionButton of optionButtons()) optionButton.disabled = true;
@@ -472,6 +533,35 @@ export function createGame(doc, storage) {
     applyRanks();
     showMentor(cast[0]);
 
+    function showPracticeScreen() {
+        startScreen.classList.add("hidden");
+        mapScreen.classList.add("hidden");
+        doc.body.classList.remove("map-open");
+        subjectScreen.classList.add("hidden");
+        const missions = doc.getElementById("missions-screen");
+        const mission = doc.getElementById("mission-screen");
+        if (missions) missions.classList.add("hidden");
+        if (mission) mission.classList.add("hidden");
+        doc.body.classList.remove("missions-open");
+        doc.body.classList.remove("mission-open");
+        gameScreen.classList.remove("hidden");
+    }
+
+    // Test seam: show one prepared question on the real game screen.
+    function previewQuestion(spec) {
+        const question = present(spec);
+        state.currentQuestion = question;
+        state.currentSkillId = null;
+        state.attempt = 0;
+        state.score = 0;
+        state.streak = 0;
+        updateStats();
+        gameHeading.innerText = "Practice";
+        if (skillLabel) skillLabel.textContent = "Hands-on practice";
+        showPracticeScreen();
+        displayQuestion(question);
+    }
+
     doc.addEventListener("keydown", onKeyDown);
     mountMissions(doc, { progress, store, sessionId, bag });
 
@@ -481,5 +571,6 @@ export function createGame(doc, storage) {
         displayQuestion,
         showMeme,
         startGame,
+        previewQuestion,
     };
 }
