@@ -7,11 +7,11 @@ Future Minds is a gamified maths and English grammar game for kids, from Grade 1
 
 The live site is [kids.buildingtheitguy.com](https://kids.buildingtheitguy.com/).
 
-The game is three static files: `index.html`, `app.js`, and `style.css`. There is no build step. Opening those files, or serving the folder as-is, is the whole app. The Node tooling in this repo is for tests only and is not part of the deployed site.
+The game is static files: `index.html`, `style.css`, and the modules under `js/`. There is no build step. Serve the folder as-is. The browser loads `js/main.js` as a native module, which needs that server. The Node tooling in this repo is for tests only and is not part of the deployed site.
+
+Question generators live in `js/questions/` (one file per subject). `js/game.js` holds the round, including the rule that a question is not repeated within the last five. `js/scoring.js` decides what a right or wrong answer does, which is the seam for explain-and-retry feedback. Mentors and win lines live in `js/content.js`. A new grade is a generator plus a pool, registered in `js/questions/index.js`. Each grade needs at least six different questions so the recent-question rule can be kept.
 
 ## Run it locally
-
-Open `index.html` in a browser, or start a small static server:
 
 ```bash
 npm install
@@ -31,7 +31,7 @@ npm test
 
 `npm test` downloads the Playwright Chromium build on first run, then:
 
-- **Vitest** checks every question the generators can roll, in `tests/unit/questions.test.js`
+- **Vitest** checks every question the generators can roll, in `tests/unit/`
 - **Playwright** loads the real page and answers one question for each subject and grade, in `tests/e2e/smoke.spec.js`
 - **axe** scans WCAG 2.2 Level A and AA and writes `a11y-report/violations.json`
 
@@ -48,14 +48,14 @@ On a Linux machine that is missing Chromium's system libraries:
 npx playwright install --with-deps chromium
 ```
 
-### Known question bugs
+### Question rules
 
-Four tests in `tests/unit/questions.test.js` are skipped on purpose. They describe bugs in the generators. `createQuestionObj()` hides some of them by deleting duplicate choices and inserting a random number near the answer, so the passing tests can stay green while the bugs are still there. Unskip those tests in the fix and keep their assertions as the behavior the game should have.
+Every question has four different choices and one keyed answer. The other three are plausible misses: an off-by-one, the left-to-right total, a near-synonym.
 
-- **Grade 3 always keys `x`.** The equation is always a multiplication, so the missing operator never changes.
-- **Grade 3 can have two true answers.** `2 [ ? ] 2 = 4` is true for both `+` and `x`, and choosing `+` is marked wrong.
-- **Grade 2 duplicates a choice when the step is 2.** `2, 4, 6, 8, ?` builds the list `10, 9, 12, 12`. One `12` is replaced by a random nearby integer. This is 5 of the 15 rolls.
-- **Grade 5 duplicates a choice on 15 of 60 rolls.** The designed list is the true total, the left-to-right total, the true total plus `c`, and the left-to-right total minus `b`. Sometimes two of those match, and sometimes a distractor equals the true total (`2 + 2 x 2` builds `6, 8, 8, 6`).
+- **Grade 2** still counts in steps of 2, 3, and 4. When the step is 2, the extra choice is the other off-by-one (`2, 4, 6, 8, ?` offers 10, 9, 12, and 11).
+- **Grade 3** deals `+`, `-`, `x`, and `÷` about equally often, and skips equations that two of those solve (`2 [ ? ] 2 = 4`, `4 [ ? ] 2 = 2`).
+- **Grade 5** keeps the left-to-right mistake as a choice, and does not ask triples where the designed choices are not four different numbers (`2 + 2 x 2`).
+- Option order is an unbiased shuffle. A round will not repeat a question from the last five.
 
 ### Accessibility
 
