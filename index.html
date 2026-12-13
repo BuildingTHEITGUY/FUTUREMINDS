@@ -20,6 +20,7 @@
                     <button class="btn-grade" type="button" data-subject="literacy"><span aria-hidden="true">📚 </span>Literacy (Words &amp; Reading)</button>
                 </nav>
                 <button id="btn-map" class="btn-map" type="button">Skill map</button>
+                <button id="btn-missions" class="btn-map" type="button">Leader missions</button>
 
                 <p class="dedication">
                     Dedicated with boundless love to my sons, Aseem &amp; Aakif. <br> — Dad ❤️
@@ -54,6 +55,8 @@
                 </div>
                 <p class="map-cast-label" id="map-cast-label">Your mentors</p>
                 <ul class="mentor-row" id="map-cast" aria-labelledby="map-cast-label"></ul>
+                <h2 id="map-badge-title" class="map-cast-label">Character badges</h2>
+                <ul class="badge-row" id="map-badges" aria-labelledby="map-badge-title"></ul>
                 <div class="map-switch" role="group" aria-label="Choose a subject on the map">
                     <button type="button" id="map-numeracy" data-map-subject="numeracy" aria-pressed="true">Numeracy</button>
                     <button type="button" id="map-literacy" data-map-subject="literacy" aria-pressed="false">Literacy</button>
@@ -67,6 +70,49 @@
                 <div id="map-board"></div>
                 <p id="map-detail" class="map-detail" role="status" aria-live="polite"></p>
                 <button id="btn-map-back" class="btn-small" type="button">Back</button>
+            </section>
+
+            <section id="missions-screen" class="screen hidden" aria-labelledby="missions-title">
+                <h1 id="missions-title" class="map-title" tabindex="-1">Leader missions</h1>
+                <p class="map-lead">Pick a mentor. Solve a few real problems, then choose what you would do. There is often more than one kind choice.</p>
+                <h2 id="badge-shelf-title" class="map-cast-label">Character badges</h2>
+                <ul class="badge-row" id="badge-shelf" aria-labelledby="badge-shelf-title"></ul>
+                <h2 id="mission-list-title" class="map-cast-label">Missions</h2>
+                <ul class="mission-list" id="mission-list" aria-labelledby="mission-list-title"></ul>
+                <button id="btn-missions-back" class="btn-small" type="button">Back</button>
+            </section>
+
+            <section id="mission-screen" class="screen hidden" aria-labelledby="mission-heading">
+                <header class="header">
+                    <div class="header-status">
+                        <h1 id="mission-heading" class="mission-heading" tabindex="-1">Mission</h1>
+                        <p id="mission-step-label" class="skill-label"></p>
+                        <p id="mission-skill-label" class="skill-label"></p>
+                        <div class="stats" aria-live="polite">
+                            <span id="mission-score">Score: 0</span>
+                            <span id="mission-streak"><span aria-hidden="true">🔥</span> <span id="mission-streak-text">Streak: 0</span></span>
+                        </div>
+                    </div>
+                    <button id="btn-mission-quit" class="btn-small" type="button">Quit</button>
+                </header>
+
+                <div class="mentor-container">
+                    <div class="mentor-avatar" id="mission-mentor-avatar"></div>
+                    <div class="mentor-card">
+                        <p class="mentor-name" id="mission-mentor-name">Noor</p>
+                        <p class="mentor-value" id="mission-mentor-value">Leads with curiosity</p>
+                        <p class="mentor-speech" id="mission-mentor-speech"></p>
+                    </div>
+                </div>
+
+                <div class="question-container">
+                    <p id="mission-lead" class="mission-lead"></p>
+                    <h2 id="mission-question" tabindex="-1" aria-describedby="mission-lead mission-help">Loading mission...</h2>
+                    <p id="mission-help" class="answer-help">Press 1, 2, 3, or 4, or tap an answer.</p>
+                    <div id="mission-options" class="options-grid options-stack" role="group" aria-labelledby="mission-question"></div>
+                    <div id="mission-feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+                    <button id="btn-mission-next" class="btn-large hidden" type="button" disabled>Next</button>
+                </div>
             </section>
 
             <section id="game-screen" class="screen hidden" aria-labelledby="game-heading">
@@ -102,6 +148,14 @@
                 </div>
             </section>
         </main>
+    </div>
+
+    <div id="mission-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mission-done-title" aria-describedby="mission-done-text">
+        <div class="meme-content">
+            <h2 id="mission-done-title" tabindex="-1">Mission complete</h2>
+            <p id="mission-done-text"></p>
+            <button id="btn-mission-done" class="btn-large" type="button">Back to missions</button>
+        </div>
     </div>
 
     <div id="meme-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="meme-text">
