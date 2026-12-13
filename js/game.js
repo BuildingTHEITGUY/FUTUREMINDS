@@ -1,8 +1,12 @@
 import { createBag } from "./bag.js";
 import { cast, castIntro, cheers, gradeLabel, portrait, ranks, valueLine } from "./cast.js";
+import { renderSkillMap, showMapGuide } from "./map-view.js";
+import { createSessionId, isMastered, loadProgress, masteryCheer, recordAnswer, saveProgress, todayIso } from "./mastery.js";
 import { present } from "./question.js";
 import { poolFor } from "./questions/index.js";
 import { applyAnswer } from "./scoring.js";
+import { createScheduler, dueSkills } from "./schedule.js";
+import { migrateStoredBags, poolForSkill, skillById, skillForQuestion, skills } from "./skills.js";
 
 // Each subject and grade has a shuffle bag saved on the device. A question
 // is not shown again until every other question in that pool has been shown.
@@ -26,6 +30,8 @@ function createState() {
         streak: 0,
         attempt: 0,
         currentQuestion: null,
+        currentSkillId: null,
+        focusSkillId: null,
     };
 }
 
@@ -37,7 +43,16 @@ function subjectName(subject) {
 
 export function createGame(doc, storage) {
     const state = createState();
-    const bag = createBag(storageFor(doc, storage));
+    const store = storageFor(doc, storage);
+    const progress = loadProgress(store);
+    if (!progress.bagMigrated) {
+        migrateStoredBags(store);
+        progress.bagMigrated = true;
+        saveProgress(store, progress);
+    }
+    const bag = createBag(store);
+    const scheduler = createScheduler();
+    const sessionId = createSessionId();
 
     const pageRoot = doc.getElementById("page");
     const subjectScreen = doc.getElementById("subject-screen");
@@ -47,6 +62,10 @@ export function createGame(doc, storage) {
     const homeTitle = doc.getElementById("home-title");
     const subjectTitle = doc.getElementById("subject-title");
     const gameHeading = doc.getElementById("game-heading");
+    const skillLabel = doc.getElementById("skill-label");
+    const mapScreen = doc.getElementById("map-screen");
+    const mapTitle = doc.getElementById("map-title");
+    const mapDetail = doc.getElementById("map-detail");
     const scoreDisplay = doc.getElementById("score-display");
     const streakText = doc.getElementById("streak-text");
     const questionText = doc.getElementById("question-text");
@@ -139,28 +158,83 @@ export function createGame(doc, storage) {
         }
     }
 
-    function generateQuestion() {
-        const pool = poolFor(state.subject, state.grade);
-        const spec = bag.next(state.subject, state.grade, pool);
+    function focusYear() {
+        const year = Number(state.grade);
+        if (year >= 1 && year <= 8) return year;
+        return 1;
+    }
+
+    function scheduleInput() {
+        return {
+            skills,
+            progress,
+            subject: state.subject,
+            focusYear: focusYear(),
+            focusSkillId: state.focusSkillId,
+            today: todayIso(),
+        };
+    }
+
+    // The grade picker keeps the saved whole-year bag until a skill in that
+    // year is mastered or a review is due. That is the old no-repeat walk.
+    // After that, the session mixes frontier skills with due reviews.
+    function useGradeBag(input) {
+        if (input.focusSkillId) return false;
+        const year = input.focusYear;
+        if (year < 1 || year > 5) return false;
+        if (dueSkills(input).length > 0) return false;
+        const yearSkills = skills.filter((skill) => skill.subject === input.subject && skill.year === year);
+        return !yearSkills.some((skill) => isMastered(progress.skills?.[skill.id]));
+    }
+
+    function serve(skill, spec) {
         const question = present(spec);
         state.currentQuestion = question;
+        state.currentSkillId = skill.id;
         state.attempt = 0;
+        gameHeading.innerText = `${subjectName(skill.subject)} · Grade ${skill.year}`;
+        if (skillLabel) skillLabel.textContent = `Skill: ${skill.name}`;
         displayQuestion(question);
+    }
+
+    function generateQuestion() {
+        const input = scheduleInput();
+        if (useGradeBag(input)) {
+            const year = input.focusYear;
+            const pool = poolFor(input.subject, year);
+            const spec = bag.next(input.subject, year, pool);
+            const skill = skillForQuestion(input.subject, year, spec);
+            if (!skill) throw new Error(`No skill for ${input.subject} grade ${year}: ${spec.text}`);
+            serve(skill, spec);
+            return;
+        }
+        const choice = scheduler.next(input);
+        const skill = skillById(choice.skillId);
+        const spec = bag.next("skill", skill.id, poolForSkill(skill));
+        serve(skill, spec);
     }
 
     function startGame() {
         state.score = 0;
         state.streak = 0;
         state.attempt = 0;
+        scheduler.reset();
         updateStats();
 
         const mentor = cast[Math.floor(Math.random() * cast.length)];
         showMentor(mentor);
-        gameHeading.innerText = `${subjectName(state.subject)} · Grade ${state.grade}`;
 
         startScreen.classList.add("hidden");
+        mapScreen.classList.add("hidden");
+        doc.body.classList.remove("map-open");
+        subjectScreen.classList.add("hidden");
         gameScreen.classList.remove("hidden");
         generateQuestion();
+        const skill = skillById(state.currentSkillId);
+        const picked = Number(state.grade);
+        if (picked >= 1 && picked <= 8 && skill.year < picked) {
+            mentorSpeech.textContent = `${mentor.speech} Earlier skills come first, and this one is ready.`;
+        }
     }
 
     function focusableIn(container) {
@@ -183,8 +257,9 @@ export function createGame(doc, storage) {
         }
     }
 
-    function showMeme() {
-        const cheer = cheers[Math.floor(Math.random() * cheers.length)];
+    function showMeme(message) {
+        const cheer = message || cheers[Math.floor(Math.random() * cheers.length)];
+        memeText.classList.toggle("meme-mastery", Boolean(message));
         memeText.innerText = cheer;
         memeOverlay.classList.remove("hidden");
         doc.body.classList.add("modal-open");
@@ -239,8 +314,20 @@ export function createGame(doc, storage) {
 
     function handleAnswer(button, selected) {
         if (button.disabled) return;
+        const firstTry = (state.attempt ?? 0) === 0;
         const result = applyAnswer(state, selected);
-        mentorSpeech.innerText = result.speech;
+        const outcome = state.currentSkillId
+            ? recordAnswer(progress, {
+                skillId: state.currentSkillId,
+                firstTry: Boolean(result.correct && firstTry),
+                revealed: Boolean(result.reveal),
+                sessionId,
+                today: todayIso(),
+            })
+            : null;
+        if (outcome) saveProgress(store, progress);
+        const cheer = outcome?.newlyMastered ? masteryCheer(skillById(state.currentSkillId)) : "";
+        mentorSpeech.innerText = cheer || result.speech;
         updateStats();
 
         if (result.correct) {
@@ -250,7 +337,8 @@ export function createGame(doc, storage) {
             const view = doc.defaultView;
             if (view) {
                 view.setTimeout(() => {
-                    if (result.celebrate) showMeme();
+                    if (cheer) showMeme(cheer);
+                    else if (result.celebrate) showMeme();
                     else generateQuestion();
                 }, result.delay);
             }
@@ -277,7 +365,55 @@ export function createGame(doc, storage) {
         moveFocus(nextButton);
     }
 
-    doc.querySelectorAll("#subject-screen .btn-grade").forEach((button) => {
+    let mapSubject = "numeracy";
+    let mapReturn = "home";
+
+    function paintMap() {
+        for (const button of doc.querySelectorAll("[data-map-subject]")) {
+            button.setAttribute("aria-pressed", button.dataset.mapSubject === mapSubject ? "true" : "false");
+        }
+        showMapGuide(doc);
+        renderSkillMap(doc, {
+            subject: mapSubject,
+            progress,
+            today: todayIso(),
+            onChoose(skill) {
+                state.subject = skill.subject;
+                state.grade = skill.year;
+                state.focusSkillId = skill.id;
+                startGame();
+            },
+        });
+    }
+
+    function openMap(returnTo) {
+        mapReturn = returnTo;
+        if (returnTo === "grades" && (state.subject === "literacy" || state.subject === "numeracy")) {
+            mapSubject = state.subject;
+        }
+        subjectScreen.classList.add("hidden");
+        startScreen.classList.add("hidden");
+        gameScreen.classList.add("hidden");
+        mapScreen.classList.remove("hidden");
+        doc.body.classList.add("map-open");
+        paintMap();
+        moveFocus(mapTitle);
+    }
+
+    function closeMap() {
+        mapScreen.classList.add("hidden");
+        doc.body.classList.remove("map-open");
+        if (mapDetail) mapDetail.textContent = "";
+        if (mapReturn === "grades") {
+            startScreen.classList.remove("hidden");
+            moveFocus(subjectTitle);
+        } else {
+            subjectScreen.classList.remove("hidden");
+            moveFocus(homeTitle);
+        }
+    }
+
+    doc.querySelectorAll("#subject-screen button[data-subject]").forEach((button) => {
         button.addEventListener("click", () => {
             state.subject = button.dataset.subject;
             subjectTitle.innerText = state.subject.toUpperCase();
@@ -296,12 +432,24 @@ export function createGame(doc, storage) {
     doc.querySelectorAll("#start-screen .btn-grade").forEach((button) => {
         button.addEventListener("click", () => {
             state.grade = Number.parseInt(button.dataset.grade, 10);
+            state.focusSkillId = null;
             startGame();
+        });
+    });
+
+    doc.getElementById("btn-map").addEventListener("click", () => openMap("home"));
+    doc.getElementById("btn-map-grades").addEventListener("click", () => openMap("grades"));
+    doc.getElementById("btn-map-back").addEventListener("click", () => closeMap());
+    doc.querySelectorAll("[data-map-subject]").forEach((button) => {
+        button.addEventListener("click", () => {
+            mapSubject = button.dataset.mapSubject;
+            paintMap();
         });
     });
 
     doc.getElementById("btn-quit").addEventListener("click", () => {
         gameScreen.classList.add("hidden");
+        doc.body.classList.remove("map-open");
         subjectScreen.classList.remove("hidden");
         moveFocus(homeTitle);
     });

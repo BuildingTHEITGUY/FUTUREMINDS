@@ -19,6 +19,7 @@
                     <button class="btn-grade" type="button" data-subject="numeracy"><span aria-hidden="true">🔢 </span>Numeracy (Math &amp; Logic)</button>
                     <button class="btn-grade" type="button" data-subject="literacy"><span aria-hidden="true">📚 </span>Literacy (Words &amp; Reading)</button>
                 </nav>
+                <button id="btn-map" class="btn-map" type="button">Skill map</button>
 
                 <p class="dedication">
                     Dedicated with boundless love to my sons, Aseem &amp; Aakif. <br> — Dad ❤️
@@ -36,13 +37,43 @@
                     <button class="btn-grade" type="button" data-grade="4">Grade 4 (Guide)</button>
                     <button class="btn-grade" type="button" data-grade="5">Grade 5 (Beacon)</button>
                 </nav>
+                <button id="btn-map-grades" class="btn-small" type="button">Skill map</button>
                 <button id="btn-back-subject" class="btn-small" type="button">Back to Subjects</button>
+            </section>
+
+            <section id="map-screen" class="screen hidden" aria-labelledby="map-title">
+                <h1 id="map-title" class="map-title" tabindex="-1">Skill map</h1>
+                <p class="map-lead" id="map-lead">Each light is a skill. Locked ones wait. Open ones are ready to grow.</p>
+                <div class="mentor-container">
+                    <div class="mentor-avatar" id="map-mentor-avatar"></div>
+                    <div class="mentor-card">
+                        <p class="mentor-name" id="map-mentor-name">Noor</p>
+                        <p class="mentor-value" id="map-mentor-value">Leads with curiosity</p>
+                        <p class="mentor-speech" id="map-mentor-speech">Locked skills wait until the ones before them are nearly yours.</p>
+                    </div>
+                </div>
+                <p class="map-cast-label" id="map-cast-label">Your mentors</p>
+                <ul class="mentor-row" id="map-cast" aria-labelledby="map-cast-label"></ul>
+                <div class="map-switch" role="group" aria-label="Choose a subject on the map">
+                    <button type="button" id="map-numeracy" data-map-subject="numeracy" aria-pressed="true">Numeracy</button>
+                    <button type="button" id="map-literacy" data-map-subject="literacy" aria-pressed="false">Literacy</button>
+                </div>
+                <ul class="map-legend">
+                    <li>Learning means the skill is open.</li>
+                    <li>Mastered means careful practice made it stick.</li>
+                    <li>Due for review means it is time to practise again.</li>
+                    <li>Locked means an earlier skill comes first.</li>
+                </ul>
+                <div id="map-board"></div>
+                <p id="map-detail" class="map-detail" role="status" aria-live="polite"></p>
+                <button id="btn-map-back" class="btn-small" type="button">Back</button>
             </section>
 
             <section id="game-screen" class="screen hidden" aria-labelledby="game-heading">
                 <header class="header">
                     <div class="header-status">
                         <h1 id="game-heading" class="game-heading" tabindex="-1">Numeracy</h1>
+                        <p id="skill-label" class="skill-label"></p>
                         <div class="stats" aria-live="polite">
                             <span id="score-display">Score: 0</span>
                             <span id="streak-display"><span aria-hidden="true">🔥</span> <span id="streak-text">Streak: 0</span></span>

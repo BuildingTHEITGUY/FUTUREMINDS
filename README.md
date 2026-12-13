@@ -1,15 +1,21 @@
 # Future Minds
 
-Future Minds is a gamified maths and English grammar game for kids, from Grade 1 through Grade 5. Pick a path, pick a grade, and answer questions:
+Future Minds is a gamified maths and English grammar game for kids, from Year 1 through Year 8. Pick a path and a grade for a quick start, or open the skill map and choose a skill:
 
-- **Numeracy** — word problems, patterns, operators, and order of operations
-- **Literacy** — English grammar and vocabulary, graded to follow UK National Curriculum Appendix 2 from Year 1 to Year 5
+- **Numeracy** — word problems, patterns, operators, and order of operations, then fractions, decimals, percentages, ratio, negative numbers, and simple algebra
+- **Literacy** — English grammar and vocabulary, graded to follow UK National Curriculum Appendix 2 from Year 1 to Year 6, with the subjunctive practised in Year 8
 
 The live site is [kids.buildingtheitguy.com](https://kids.buildingtheitguy.com/).
 
 The game is static files: `index.html`, `style.css`, and the modules under `js/`. There is no build step. Serve the folder as-is. The browser loads `js/main.js` as a native module, which needs that server. The Node tooling in this repo is for tests only and is not part of the deployed site.
 
-Question generators live in `js/questions/` (one file per subject, with the English bank split by grade under `js/questions/english/`). `js/game.js` holds the round. `js/bag.js` walks each subject and grade's pool in a shuffled order and saves the place in `localStorage`, so a question is not repeated until every other question in that pool has been seen, including after the page is closed. `js/scoring.js` decides what a right or wrong answer does. Mentors, grade titles, and celebration lines live in `js/cast.js`. A new grade is a generator plus a pool, registered in `js/questions/index.js`.
+Question generators live in `js/questions/` (one file per subject, with the English bank split by grade under `js/questions/english/`). Years 6 to 8 add starter banks for fractions, decimals, percentages, ratio, negative numbers, algebra, and later grammar. `js/skills.js` is the skill graph: each skill has an id, a strand, a year, a kid-friendly name, its prerequisites, and the questions that practise it. `js/game.js` holds the round. `js/bag.js` walks a pool in a shuffled order and saves the place in `localStorage`, so a question is not repeated until every other question in that pool has been seen, including after the page is closed. A grade quick start keeps that whole-year bag until a skill in the year is mastered. Practising one skill from the map uses a bag for that skill. `js/mastery.js` stores per-skill evidence. `js/schedule.js` mixes frontier skills with spaced review. `js/scoring.js` decides what a right or wrong answer does. Mentors, grade titles, and celebration lines live in `js/cast.js`.
+
+## Mastery
+
+A session is one page load. A correct first try adds at most one credit for that skill in that session. A second try does not, and a miss does not wipe credits. A skill is mastered after 3 first-try credits from 3 sessions on at least 2 different days. Two credits (nearly mastered) unlock the next skill. Reviews then fall due after 1, 3, 7, 14, 30, and 60 days. A first-try review moves to the next gap. A second-try review keeps the gap. A revealed answer sets the next review for tomorrow. Saved question bags from before this schema are split into per-skill bags so unseen questions still come first. Progress lives in `localStorage` under `futureminds.progress.v1`.
+
+To add a skill, add its questions, append one object to `skills` in `js/skills.js`, and run `npm test`. The graph tests check cycles, prerequisites, and that every skill has questions.
 
 ## Cast
 
