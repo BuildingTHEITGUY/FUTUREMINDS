@@ -1,9 +1,12 @@
+import { prepareItem } from "./items/registry.js";
 import { shuffle } from "./shuffle.js";
 
 const MAX_DRAW_ATTEMPTS = 48;
 
-// A question the page can show: four different choices, one of them the key.
+// A question the page can show. Multiple choice keeps four different choices.
+// Any other declared type is prepared by the hands-on item registry.
 export function present(spec) {
+    if (spec && typeof spec.type === "string" && spec.type !== "multiple-choice") return prepareItem(spec);
     const correct = String(spec.correct);
     const options = shuffle(spec.options.map((option) => String(option)));
     const copies = options.filter((option) => option === correct).length;

@@ -2,6 +2,7 @@
 // shuffle bag, and first-try mastery rule as a normal round.
 
 import { cast, portrait, valueLine } from "./cast.js";
+import { isHandsOn, itemHelp, mountItem } from "./items/mount.js";
 import { masteryCheer, recordAnswer, saveProgress, todayIso } from "./mastery.js";
 import {
     advance,
@@ -94,6 +95,8 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
     let run = null;
     let token = 0;
     let pendingFocus = null;
+    let itemHandle = null;
+    let handsBusy = false;
 
     const view = doc.defaultView;
     if (view) {
@@ -266,17 +269,32 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
         lead.textContent = step.lead;
         speech.textContent = person.speech;
         clearFeedback();
+        itemHandle = null;
+        handsBusy = false;
+        options.classList.remove("hands-on-host");
+        delete options.dataset.itemType;
         if (step.type === "question") {
             const skill = skillById(step.skillId);
             const question = present(bag.next("skill", skill.id, poolForSkill(skill)));
             setQuestion(run, question);
             skillLabel.textContent = `Skill: ${skill.name}`;
             questionText.textContent = question.text;
-            help.textContent = helpFor(question.options.length, false);
-            drawOptions(
-                question.options.map((option) => ({ value: option, label: option })),
-                onQuestion,
-            );
+            if (isHandsOn(question)) {
+                help.textContent = itemHelp(question);
+                options.dataset.itemType = question.type;
+                options.classList.add("hands-on-host");
+                itemHandle = mountItem(doc, options, question, {
+                    onCheck(widgetState) {
+                        onHandsOn(widgetState);
+                    },
+                });
+            } else {
+                help.textContent = helpFor(question.options.length, false);
+                drawOptions(
+                    question.options.map((option) => ({ value: option, label: option })),
+                    onQuestion,
+                );
+            }
         } else {
             run.currentQuestion = null;
             skillLabel.textContent = "No single right answer. Pick the one you would try.";
@@ -358,6 +376,38 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
             return;
         }
         view.setTimeout(go, delay);
+    }
+
+    function onHandsOn(widgetState) {
+        if (handsBusy || !itemHandle || !run || run.finished) return;
+        const step = currentStep(mission, run);
+        if (!step || step.type !== "question") return;
+        const result = submitQuestion(run, widgetState);
+        const event = masteryEvent(step, result, sessionId, todayIso());
+        let cheer = "";
+        if (event) {
+            const outcome = recordAnswer(progress, event);
+            saveProgress(store, progress);
+            if (outcome.newlyMastered) cheer = masteryCheer(skillById(step.skillId));
+        }
+        speech.textContent = cheer || result.speech;
+        updateStats();
+        if (result.correct) {
+            handsBusy = true;
+            itemHandle.lock();
+            setFeedback("ok", cheer ? `Correct! ${cheer}` : "Correct!");
+            scheduleAdvance(result.delay);
+            return;
+        }
+        if (result.retry) {
+            itemHandle.showHint();
+            setFeedback("hint", `Not quite. Hint: ${result.hint}`);
+            return;
+        }
+        handsBusy = true;
+        itemHandle.reveal();
+        setFeedback("explain", `The answer is ${run.currentQuestion.correct}. ${result.explanation}`);
+        showNext();
     }
 
     function onQuestion(button, selected) {
@@ -471,6 +521,7 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
             return;
         }
         if (play.classList.contains("hidden") || event.repeat) return;
+        if (run?.currentQuestion && isHandsOn(run.currentQuestion)) return;
         const index = "1234".indexOf(event.key);
         if (index === -1) return;
         const button = optionButtons()[index];

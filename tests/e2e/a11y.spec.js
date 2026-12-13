@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { HANDS_ON_TYPES } from '../../js/items/registry.js';
+import { demoSpec } from '../../js/questions/hands-on/pools.js';
 import { finishMissionWithKeyboard, finishPlacementPerfect, openHome, openMission, playUntil, startRound, trackErrors } from './helpers.js';
 
 // WCAG 2.2 Level A and AA. Findings are written to a11y-report/violations.json.
@@ -89,6 +91,15 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
     await expect(page.locator('#mission-done-title')).toContainText('badge');
   }));
 
+  for (const type of HANDS_ON_TYPES) {
+    findings.push(await scan(page, `hands-on-${type}`, async () => {
+      await openHome(page);
+      await page.evaluate((spec) => window.serveHandsOn(spec), demoSpec(type));
+      await expect(page.locator('#question-text')).toBeFocused();
+      await expect(page.locator('[data-hands-key="check"]')).toBeVisible();
+    }));
+  }
+
   findings.push(await scan(page, 'meme-overlay', async () => {
     await startRound(page, 'numeracy', '1');
     await page.evaluate(() => showMeme());
@@ -175,7 +186,7 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
   });
 
   assertNoErrors();
-  expect(report.screens).toHaveLength(18);
+  expect(report.screens).toHaveLength(18 + HANDS_ON_TYPES.length);
   if (ENFORCE) {
     expect(report.violations, 'WCAG 2.2 AA violations').toEqual([]);
   }

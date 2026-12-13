@@ -19,6 +19,7 @@
 // child has already earned is kept. A later warm-up only adds credit. It
 // can move the suggested start up or down, and it never wipes a record.
 
+import { forPlacement } from "./items/registry.js";
 import { poolForSkill, skills as skillCatalog, STRANDS } from "./skills.js";
 import { present } from "./question.js";
 import {
@@ -169,7 +170,8 @@ export function simulateLearner({ subject = "numeracy", trueYear, startYear = MI
 }
 
 export function drawPlacementQuestion(skill, recentStems = [], random = Math.random) {
-    const pool = poolForSkill(skill);
+    // The warm-up stays on multiple choice. Hands-on models are for practice.
+    const pool = forPlacement(poolForSkill(skill));
     if (pool.length === 0) throw new Error(`No questions for ${skill.id}`);
     const blocked = new Set(recentStems);
     const fresh = pool.filter((item) => !blocked.has(item.text));
