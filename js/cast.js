@@ -259,12 +259,13 @@ function markSvg(person) {
     return "";
 }
 
-export function portrait(person) {
+export function portrait(person, titleId = "mentor-portrait-title") {
     const hijab = person.hairStyle === "hijab";
     const cy = hijab ? 48 : 45;
     const radius = hijab ? 15 : 16;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-labelledby="mentor-portrait-title" focusable="false">
-        <title id="mentor-portrait-title">${escapeXml(portraitLabel(person))}</title>
+    const title = /^[A-Za-z][A-Za-z0-9-]*$/.test(titleId) ? titleId : "mentor-portrait-title";
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-labelledby="${title}" focusable="false">
+        <title id="${title}">${escapeXml(portraitLabel(person))}</title>
         <circle cx="40" cy="40" r="40" fill="${paint(person.cloth)}"/>
         ${hairBack(person)}
         ${face(person, cy, radius, !hijab)}

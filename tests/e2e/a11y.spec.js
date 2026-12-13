@@ -57,6 +57,14 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
     await expect(page.locator('#btn-next')).toBeVisible();
   }));
 
+  findings.push(await scan(page, 'skill-map', async () => {
+    await openHome(page);
+    await page.locator('#btn-map').click();
+    await expect(page.locator('#map-screen')).toBeVisible();
+    await expect(page.locator('#map-board button[data-status="learning"]').first()).toBeVisible();
+    await expect(page.locator('#map-board button[data-status="locked"]').first()).toBeVisible();
+  }));
+
   findings.push(await scan(page, 'meme-overlay', async () => {
     await startRound(page, 'numeracy', '1');
     await page.evaluate(() => showMeme());
@@ -93,7 +101,7 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
   });
 
   assertNoErrors();
-  expect(report.screens).toHaveLength(6);
+  expect(report.screens).toHaveLength(7);
   if (ENFORCE) {
     expect(report.violations, 'WCAG 2.2 AA violations').toEqual([]);
   }
