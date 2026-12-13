@@ -32,32 +32,29 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
     await startRound(page, 'literacy', '5');
   }));
 
-  // A wrong answer paints the chosen button red and the keyed button green,
-  // then moves on after 2s. Hold that frame so axe can see both colors.
+  // Two misses reveal the keyed choice with words as well as colour, and
+  // the page waits on Next instead of advancing on a timer.
   findings.push(await scan(page, 'numeracy-grade-1-wrong-answer', async () => {
     await startRound(page, 'numeracy', '1');
-    await page.evaluate(() => {
-      window.__realSetTimeout = window.setTimeout.bind(window);
-      window.setTimeout = () => 0;
-    });
     const correct = await page.evaluate(() => currentState.currentQuestion.correct);
-    const buttons = page.locator('#options-container .btn-option');
-    const count = await buttons.count();
-    let clicked = false;
-    for (let index = 0; index < count; index += 1) {
-      const label = (await buttons.nth(index).innerText()).replace(/\s+/g, ' ').trim();
-      if (label !== String(correct)) {
-        await buttons.nth(index).click();
-        clicked = true;
-        break;
+    for (let miss = 0; miss < 2; miss += 1) {
+      const buttons = page.locator('#options-container .btn-option:not([disabled])');
+      const count = await buttons.count();
+      let clicked = false;
+      for (let index = 0; index < count; index += 1) {
+        const choice = await buttons.nth(index).getAttribute('data-choice');
+        if (choice !== String(correct)) {
+          await buttons.nth(index).click();
+          clicked = true;
+          break;
+        }
       }
+      expect(clicked).toBe(true);
     }
-    expect(clicked).toBe(true);
-    await page.evaluate(() => {
-      window.setTimeout = window.__realSetTimeout;
-    });
-    await expect(page.locator('.btn-option.wrong')).toBeVisible();
+    await expect(page.locator('.btn-option.wrong')).toHaveCount(2);
     await expect(page.locator('.btn-option.correct')).toBeVisible();
+    await expect(page.locator('#feedback')).toContainText('The answer is');
+    await expect(page.locator('#btn-next')).toBeVisible();
   }));
 
   findings.push(await scan(page, 'meme-overlay', async () => {

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadGame } from '../helpers/game.js';
 import { shuffle } from '../../js/shuffle.js';
 import { applyAnswer } from '../../js/scoring.js';
+import { memoryStorage } from '../../js/bag.js';
 import { poolFor } from '../../js/questions/index.js';
 import { generateNumGrade2, generateNumGrade3, generateNumGrade5, poolNumGrade2, poolNumGrade5, poolsNumGrade3 } from '../../js/questions/numeracy.js';
 
@@ -40,7 +41,11 @@ describe('question pools', () => {
         const texts = pool.map((question) => question.text);
         expect(new Set(texts).size, `${subject} grade ${grade}`).toBe(pool.length);
         expect(pool.length, `${subject} grade ${grade}`).toBeGreaterThanOrEqual(6);
-        for (const question of pool) assertPlayable(question);
+        for (const question of pool) {
+          assertPlayable(question);
+          expect(question.hint.trim().length, question.text).toBeGreaterThan(0);
+          expect(question.explanation.trim().length, question.text).toBeGreaterThan(0);
+        }
       }
     }
   });
@@ -189,50 +194,110 @@ describe('shuffle', () => {
 });
 
 describe('a round of play', () => {
-  it('does not repeat a question within the last 5, even when every roll is the same', () => {
+  function walk(harness, subject, grade) {
+    const pool = poolFor(subject, grade).map((question) => question.text);
+    harness.setState({ subject, grade, attempt: 0 });
+    const seen = [];
+    for (let turn = 0; turn < pool.length; turn += 1) {
+      harness.generateQuestion();
+      const text = harness.getState().currentQuestion.text;
+      expect(seen, `${subject} grade ${grade} turn ${turn}: ${text}`).not.toContain(text);
+      expect(pool, text).toContain(text);
+      expect(harness.getState().currentQuestion.hint.length).toBeGreaterThan(0);
+      seen.push(text);
+    }
+    expect(new Set(seen).size).toBe(pool.length);
+    const last = seen[seen.length - 1];
+    harness.generateQuestion();
+    const again = harness.getState().currentQuestion.text;
+    expect(pool).toContain(again);
+    expect(again).not.toBe(last);
+    return seen;
+  }
+
+  it('shows every question in a pool once before any repeat', () => {
     const dom = loadGame();
     const harness = dom.window.__futureMindsTest;
+    for (const subject of ['numeracy', 'literacy']) {
+      for (const grade of [1, 2, 3, 4, 5]) walk(harness, subject, grade);
+    }
+  });
+
+  it('still walks the whole literacy bag when every random roll is the same', () => {
+    const dom = loadGame();
     const original = Math.random;
     Math.random = () => 0;
     try {
-      for (const subject of ['numeracy', 'literacy']) {
-        for (const grade of [1, 2, 3, 4, 5]) {
-          harness.setState({
-            subject,
-            grade,
-            recentTexts: [],
-            recentSubject: null,
-            recentGrade: null,
-          });
-          const texts = [];
-          for (let turn = 0; turn < 12; turn += 1) {
-            harness.generateQuestion();
-            const text = harness.getState().currentQuestion.text;
-            expect(texts.slice(-5), `${subject} grade ${grade} turn ${turn}`).not.toContain(text);
-            texts.push(text);
-          }
-          if (subject === 'literacy') {
-            expect(texts[6], `literacy grade ${grade}`).toBe(texts[0]);
-            expect(new Set(texts.slice(0, 6)).size).toBe(6);
-          }
-        }
-      }
+      walk(dom.window.__futureMindsTest, 'literacy', 1);
     } finally {
       Math.random = original;
     }
   });
 
-  it('scores a correct answer from the streak before it grows, and celebrates every third', () => {
-    const state = { score: 0, streak: 0, currentQuestion: { correct: 'A' } };
-    expect(applyAnswer(state, 'A')).toMatchObject({ correct: true, delay: 1000, celebrate: false });
-    expect(state).toMatchObject({ score: 10, streak: 1 });
+  it('continues the saved bag when the page is opened again', () => {
+    const storage = memoryStorage();
+    const first = loadGame(storage);
+    const seen = [];
+    const harness = first.window.__futureMindsTest;
+    harness.setState({ subject: 'literacy', grade: 4, attempt: 0 });
+    for (let turn = 0; turn < 5; turn += 1) {
+      harness.generateQuestion();
+      seen.push(harness.getState().currentQuestion.text);
+    }
+    const second = loadGame(storage);
+    const next = second.window.__futureMindsTest;
+    next.setState({ subject: 'literacy', grade: 4, attempt: 0 });
+    for (let turn = 0; turn < 5; turn += 1) {
+      next.generateQuestion();
+      const text = next.getState().currentQuestion.text;
+      expect(seen).not.toContain(text);
+      seen.push(text);
+    }
+    expect(new Set(seen).size).toBe(10);
+  });
+
+  it('scores a first-try answer from the streak before it grows, and celebrates every third', () => {
+    const state = {
+      score: 0,
+      streak: 0,
+      attempt: 0,
+      currentQuestion: { correct: 'A', hint: 'Look again.', explanation: 'A is the key.' },
+    };
+    expect(applyAnswer(state, 'A')).toMatchObject({ correct: true, retry: false, delay: 1000, celebrate: false });
+    expect(state).toMatchObject({ score: 10, streak: 1, attempt: 0 });
     applyAnswer(state, 'A');
     const third = applyAnswer(state, 'A');
     expect(third.celebrate).toBe(true);
     expect(state).toMatchObject({ score: 36, streak: 3 });
+  });
+
+  it('keeps the streak for one retry, scores a recovery as 5, and reveals on a second miss', () => {
+    const question = { correct: 'A', hint: 'Look again.', explanation: 'A is the one that fits.' };
+    const state = { score: 20, streak: 2, attempt: 0, currentQuestion: question };
     const miss = applyAnswer(state, 'B');
-    expect(miss).toMatchObject({ correct: false, delay: 2000, celebrate: false });
-    expect(state).toMatchObject({ score: 36, streak: 0 });
+    expect(miss).toMatchObject({ correct: false, retry: true, reveal: false, delay: 0, hint: 'Look again.' });
+    expect(state).toMatchObject({ score: 20, streak: 2, attempt: 1 });
+    const recovered = applyAnswer(state, 'A');
+    expect(recovered).toMatchObject({
+      correct: true,
+      retry: false,
+      delay: 1000,
+      celebrate: false,
+      speech: 'Yes! You worked it out.',
+    });
+    expect(state).toMatchObject({ score: 25, streak: 2, attempt: 0 });
+
+    const again = { score: 25, streak: 2, attempt: 0, currentQuestion: question };
+    applyAnswer(again, 'B');
+    const second = applyAnswer(again, 'C');
+    expect(second).toMatchObject({
+      correct: false,
+      retry: false,
+      reveal: true,
+      delay: 0,
+      explanation: 'A is the one that fits.',
+    });
+    expect(again).toMatchObject({ score: 25, streak: 0, attempt: 0 });
   });
 });
 

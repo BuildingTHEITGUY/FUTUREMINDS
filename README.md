@@ -3,13 +3,13 @@
 Future Minds is a gamified maths and English grammar game for kids, from Grade 1 through Grade 5. Pick a path, pick a rank, and answer questions:
 
 - **Numeracy** — word problems, patterns, operators, and order of operations
-- **Literacy** — letters, rhyme, analogies, vocabulary, and short reading
+- **Literacy** — English grammar and vocabulary, graded to follow UK National Curriculum Appendix 2 from Year 1 to Year 5
 
 The live site is [kids.buildingtheitguy.com](https://kids.buildingtheitguy.com/).
 
 The game is static files: `index.html`, `style.css`, and the modules under `js/`. There is no build step. Serve the folder as-is. The browser loads `js/main.js` as a native module, which needs that server. The Node tooling in this repo is for tests only and is not part of the deployed site.
 
-Question generators live in `js/questions/` (one file per subject). `js/game.js` holds the round, including the rule that a question is not repeated within the last five. `js/scoring.js` decides what a right or wrong answer does, which is the seam for explain-and-retry feedback. Mentors and win lines live in `js/content.js`. A new grade is a generator plus a pool, registered in `js/questions/index.js`. Each grade needs at least six different questions so the recent-question rule can be kept.
+Question generators live in `js/questions/` (one file per subject, with the English bank split by grade under `js/questions/english/`). `js/game.js` holds the round. `js/bag.js` walks each subject and grade's pool in a shuffled order and saves the place in `localStorage`, so a question is not repeated until every other question in that pool has been seen, including after the page is closed. `js/scoring.js` decides what a right or wrong answer does. Mentors and win lines live in `js/content.js`. A new grade is a generator plus a pool, registered in `js/questions/index.js`.
 
 ## Run it locally
 
@@ -55,7 +55,8 @@ Every question has four different choices and one keyed answer. The other three 
 - **Grade 2** still counts in steps of 2, 3, and 4. When the step is 2, the extra choice is the other off-by-one (`2, 4, 6, 8, ?` offers 10, 9, 12, and 11).
 - **Grade 3** deals `+`, `-`, `x`, and `÷` about equally often, and skips equations that two of those solve (`2 [ ? ] 2 = 4`, `4 [ ? ] 2 = 2`).
 - **Grade 5** keeps the left-to-right mistake as a choice, and does not ask triples where the designed choices are not four different numbers (`2 + 2 x 2`).
-- Option order is an unbiased shuffle. A round will not repeat a question from the last five.
+- Option order is an unbiased shuffle. A round walks the whole pool before it repeats a question, and that place is remembered on the device.
+- Every question has a short hint and an explanation. A wrong answer shows the hint and leaves the other choices open for one retry. A second miss shows the explanation, marks the answer in words as well as colour, and waits for Next. A correct answer still celebrates and moves on. A first-try success scores 10 plus the streak bonus. A recovered second try scores 5 and keeps the streak. Only a second miss clears the streak.
 
 ### Accessibility
 

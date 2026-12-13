@@ -4,7 +4,8 @@ import { OPERATORS, soleResult } from "./operators.js";
 // Each grade exports a dice generator (what the exhaustive tests roll) and
 // a pool of every fair question that generator can produce. Both go through
 // the same spec, so the session cannot serve a question the tests don't know.
-// `exclude` is the stems shown in the recent window.
+// `exclude` can skip stems. The page does not use it: the shuffle bag walks
+// the pool instead.
 
 function range(start, end) {
     const values = [];
@@ -30,6 +31,8 @@ function specNumGrade1(name, start, given) {
         text: `${name} has ${start} burgers. He gives you ${given}. How many are left?`,
         correct: String(answer),
         options: [answer, answer + 1, answer - 1, answer + 2].map(String),
+        hint: "Start with how many there are, then take away the ones that are given away.",
+        explanation: `${start} take away ${given} is ${answer}.`,
     };
 }
 
@@ -71,6 +74,8 @@ function specNumGrade2(start, step) {
         text: `Find the next number: ${terms.join(", ")}, ?`,
         correct: String(answer),
         options: sequenceChoices(answer, step).map(String),
+        hint: "See how much the numbers grow from one to the next, then add that same step again.",
+        explanation: `Each number grows by ${step}. ${terms[3]} + ${step} = ${answer}.`,
     };
 }
 
@@ -103,6 +108,8 @@ function buildGrade3Pools() {
                     text: `Make this true: ${a} [ ? ] ${b} = ${result}`,
                     correct: op,
                     options: [...OPERATORS],
+                    hint: "Try each sign. Only one of them makes the number after the equals sign.",
+                    explanation: `${a} ${op} ${b} = ${result}. The other signs do not give ${result}.`,
                 });
             }
         }
@@ -138,10 +145,13 @@ const CLONE_GROUPS = range(3, 6);
 function specNumGrade4(alreadyHas, groups) {
     const perSign = 2;
     const total = groups * perSign + alreadyHas;
+    const stillNeeded = total - alreadyHas;
     return {
         text: `Naruto needs ${total} shadow clones. He has ${alreadyHas}. Each hand sign makes ${perSign}. How many more hand signs?`,
         correct: String(groups),
         options: [groups, groups + 1, groups - 1, groups + 2].map(String),
+        hint: "First work out how many clones are still needed. Each hand sign makes 2.",
+        explanation: `He needs ${total} and already has ${alreadyHas}, so ${stillNeeded} clones are still needed. ${stillNeeded} ÷ ${perSign} = ${groups} hand signs.`,
     };
 }
 
@@ -178,6 +188,8 @@ function specNumGrade5(a, b, c) {
         text: `Defeat the boss using PEMDAS: ${a} + ${b} x ${c} = ?`,
         correct: String(answer),
         options: options.map(String),
+        hint: "Multiply before you add. Do not work strictly from left to right.",
+        explanation: `First do ${b} x ${c} = ${b * c}. Then add ${a}. ${a} + ${b * c} = ${answer}.`,
     };
 }
 
