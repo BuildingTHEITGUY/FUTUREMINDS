@@ -1,6 +1,8 @@
 import { createBag } from "./bag.js";
 import { cast, castIntro, cheers, gradeLabel, portrait, ranks, valueLine } from "./cast.js";
 import { renderSkillMap, showMapGuide } from "./map-view.js";
+import { mountMissions, renderBadges } from "./mission-play.js";
+import { loadMissions } from "./missions.js";
 import { createSessionId, isMastered, loadProgress, masteryCheer, recordAnswer, saveProgress, todayIso } from "./mastery.js";
 import { present } from "./question.js";
 import { poolFor } from "./questions/index.js";
@@ -373,6 +375,7 @@ export function createGame(doc, storage) {
             button.setAttribute("aria-pressed", button.dataset.mapSubject === mapSubject ? "true" : "false");
         }
         showMapGuide(doc);
+        renderBadges(doc.getElementById("map-badges"), loadMissions(store));
         renderSkillMap(doc, {
             subject: mapSubject,
             progress,
@@ -470,6 +473,7 @@ export function createGame(doc, storage) {
     showMentor(cast[0]);
 
     doc.addEventListener("keydown", onKeyDown);
+    mountMissions(doc, { progress, store, sessionId, bag });
 
     return {
         state,

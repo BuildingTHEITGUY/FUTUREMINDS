@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { openHome, startRound, trackErrors } from './helpers.js';
+import { finishMissionWithKeyboard, openHome, openMission, playUntil, startRound, trackErrors } from './helpers.js';
 
 // WCAG 2.2 Level A and AA. Findings are written to a11y-report/violations.json.
 // Definite violations fail the run when A11Y_ENFORCE=1, which CI sets.
@@ -65,6 +65,30 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
     await expect(page.locator('#map-board button[data-status="locked"]').first()).toBeVisible();
   }));
 
+  findings.push(await scan(page, 'missions-list', async () => {
+    await openHome(page);
+    await page.locator('#btn-missions').click();
+    await expect(page.locator('#missions-screen')).toBeVisible();
+    await expect(page.locator('#mission-list button')).toHaveCount(7);
+  }));
+
+  findings.push(await scan(page, 'mission-question', async () => {
+    await openMission(page, 'noor-notice');
+    await expect(page.locator('#mission-options .btn-option')).toHaveCount(4);
+  }));
+
+  findings.push(await scan(page, 'mission-choice', async () => {
+    await playUntil(page, 'reflect', 'noor-notice');
+    await expect(page.locator('#mission-screen')).toHaveAttribute('data-step', 'reflect');
+    await expect(page.locator('#mission-options .btn-option')).toHaveCount(3);
+  }));
+
+  findings.push(await scan(page, 'mission-badge', async () => {
+    await finishMissionWithKeyboard(page, 'noor-notice');
+    await expect(page.locator('#mission-overlay')).toBeVisible();
+    await expect(page.locator('#mission-done-title')).toContainText('badge');
+  }));
+
   findings.push(await scan(page, 'meme-overlay', async () => {
     await startRound(page, 'numeracy', '1');
     await page.evaluate(() => showMeme());
@@ -101,7 +125,7 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
   });
 
   assertNoErrors();
-  expect(report.screens).toHaveLength(7);
+  expect(report.screens).toHaveLength(11);
   if (ENFORCE) {
     expect(report.violations, 'WCAG 2.2 AA violations').toEqual([]);
   }

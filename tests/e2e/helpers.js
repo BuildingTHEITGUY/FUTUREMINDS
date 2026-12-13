@@ -41,6 +41,62 @@ export async function answerCorrectly(page) {
   return correct;
 }
 
+export async function openMission(page, id = 'noor-notice') {
+  await openHome(page);
+  await page.locator('#btn-missions').click();
+  await expect(page.locator('#missions-screen')).toBeVisible();
+  const card = page.locator(`#mission-list button[data-mission="${id}"]`);
+  await card.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#mission-screen')).toBeVisible();
+  await expect(page.locator('#mission-question')).toBeFocused();
+}
+
+export async function answerMissionStep(page) {
+  const kind = await page.evaluate(() => missionState.step && missionState.step.type);
+  if (kind === 'reflect') {
+    await page.keyboard.press('1');
+    await expect(page.locator('#btn-mission-next')).toBeFocused();
+    const note = page.locator('#mission-feedback');
+    await expect(note).not.toHaveText('');
+    await expect(note).not.toContainText(/wrong|incorrect|not quite/i);
+    await page.keyboard.press('Enter');
+    return;
+  }
+  const before = await page.locator('#mission-step-label').innerText();
+  const correct = await page.evaluate(() => String(missionState.question.correct));
+  const index = await page.locator('#mission-options .btn-option').evaluateAll((buttons, key) => {
+    return buttons.findIndex((button) => button.getAttribute('data-choice') === key);
+  }, correct);
+  if (index < 0) throw new Error(`Missing correct choice ${correct}`);
+  await page.keyboard.press(String(index + 1));
+  await expect.poll(async () => {
+    if (await page.locator('#mission-overlay').isVisible()) return 'done';
+    const label = await page.locator('#mission-step-label').innerText();
+    return label !== before ? 'next' : '';
+  }).not.toBe('');
+}
+
+export async function playUntil(page, type, id = 'noor-notice') {
+  await openMission(page, id);
+  for (let guard = 0; guard < 8; guard += 1) {
+    const kind = await page.evaluate(() => missionState.step && missionState.step.type);
+    if (kind === type) return;
+    await answerMissionStep(page);
+  }
+  throw new Error(`Did not reach ${type}`);
+}
+
+export async function finishMissionWithKeyboard(page, id = 'noor-notice') {
+  await openMission(page, id);
+  for (let guard = 0; guard < 8; guard += 1) {
+    if (await page.locator('#mission-overlay').isVisible()) return;
+    await expect(page.locator('#mission-question')).toBeFocused();
+    await answerMissionStep(page);
+  }
+  await expect(page.locator('#mission-overlay')).toBeVisible();
+}
+
 export async function answerWrong(page) {
   const correct = await page.evaluate(() => currentState.currentQuestion.correct);
   return clickEnabled(page, (choice) => choice !== String(correct));
