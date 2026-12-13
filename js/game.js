@@ -6,6 +6,8 @@ import { renderSkillMap, showMapGuide } from "./map-view.js";
 import { mountMissions, renderBadges } from "./mission-play.js";
 import { loadMissions } from "./missions.js";
 import { createSessionId, isMastered, loadProgress, masteryCheer, recordAnswer, saveProgress, todayIso } from "./mastery.js";
+import { mountPlacement } from "./placement-play.js";
+import { recommendedSkills } from "./placement.js";
 import { present } from "./question.js";
 import { poolFor } from "./questions/index.js";
 import { applyAnswer } from "./scoring.js";
@@ -238,7 +240,13 @@ export function createGame(doc, storage) {
         serve(skill, spec);
     }
 
+    function hidePlacementScreens() {
+        doc.getElementById("placement-screen")?.classList.add("hidden");
+        doc.getElementById("placement-result")?.classList.add("hidden");
+    }
+
     function startGame() {
+        hidePlacementScreens();
         state.score = 0;
         state.streak = 0;
         state.attempt = 0;
@@ -437,10 +445,20 @@ export function createGame(doc, storage) {
         }
         showMapGuide(doc);
         renderBadges(doc.getElementById("map-badges"), loadMissions(store));
+        const placedYear = progress.placementYears?.[mapSubject];
+        const recommended = Number.isInteger(placedYear)
+            ? recommendedSkills(mapSubject, placedYear, progress, todayIso()).map((skill) => skill.id)
+            : [];
+        const legendNext = doc.getElementById("map-legend-next");
+        if (legendNext) legendNext.classList.toggle("hidden", recommended.length === 0);
+        if (recommended.length > 0) {
+            doc.getElementById("map-mentor-speech").textContent = "Skills marked as a good next step are a friendly place to grow.";
+        }
         renderSkillMap(doc, {
             subject: mapSubject,
             progress,
             today: todayIso(),
+            recommendedIds: recommended,
             onChoose(skill) {
                 state.subject = skill.subject;
                 state.grade = skill.year;
@@ -450,9 +468,11 @@ export function createGame(doc, storage) {
         });
     }
 
-    function openMap(returnTo) {
+    function openMap(returnTo, extras = {}) {
+        hidePlacementScreens();
         mapReturn = returnTo;
-        if (returnTo === "grades" && (state.subject === "literacy" || state.subject === "numeracy")) {
+        if (extras.subject === "literacy" || extras.subject === "numeracy") mapSubject = extras.subject;
+        else if (returnTo === "grades" && (state.subject === "literacy" || state.subject === "numeracy")) {
             mapSubject = state.subject;
         }
         subjectScreen.classList.add("hidden");
@@ -461,7 +481,14 @@ export function createGame(doc, storage) {
         mapScreen.classList.remove("hidden");
         doc.body.classList.add("map-open");
         paintMap();
-        moveFocus(mapTitle);
+        const yearHeading = extras.year ? doc.getElementById(`map-year-${mapSubject}-${extras.year}`) : null;
+        if (yearHeading) {
+            const reduce = doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+            yearHeading.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+            moveFocus(yearHeading);
+        } else {
+            moveFocus(mapTitle);
+        }
     }
 
     function closeMap() {
@@ -564,6 +591,20 @@ export function createGame(doc, storage) {
 
     doc.addEventListener("keydown", onKeyDown);
     mountMissions(doc, { progress, store, sessionId, bag });
+    mountPlacement(doc, {
+        store,
+        progress,
+        state,
+        beginPractice(skill) {
+            state.subject = skill.subject;
+            state.grade = skill.year;
+            state.focusSkillId = skill.id;
+            startGame();
+        },
+        showMap(subject, year, returnTo) {
+            openMap(returnTo === "grades" ? "grades" : "home", { subject, year });
+        },
+    });
 
     return {
         state,

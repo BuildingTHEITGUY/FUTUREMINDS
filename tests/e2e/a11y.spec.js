@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { HANDS_ON_TYPES } from '../../js/items/registry.js';
 import { demoSpec } from '../../js/questions/hands-on/pools.js';
-import { finishMissionWithKeyboard, openHome, openMission, playUntil, startRound, trackErrors } from './helpers.js';
+import { finishMissionWithKeyboard, finishPlacementPerfect, openHome, openMission, playUntil, startRound, trackErrors } from './helpers.js';
 
 // WCAG 2.2 Level A and AA. Findings are written to a11y-report/violations.json.
 // Definite violations fail the run when A11Y_ENFORCE=1, which CI sets.
@@ -12,7 +12,7 @@ const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const ENFORCE = process.env.A11Y_ENFORCE === '1';
 
 test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
-  test.setTimeout(120000);
+  test.setTimeout(180000);
   const assertNoErrors = trackErrors(page);
   const findings = [];
 
@@ -107,6 +107,56 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
     await expect(page.locator('#meme-text')).not.toHaveText('');
   }));
 
+  findings.push(await scan(page, 'placement-choose', async () => {
+    await openHome(page);
+    await page.locator('#btn-placement').click();
+    await expect(page.locator('#placement-choose-title')).toBeVisible();
+  }));
+
+  findings.push(await scan(page, 'placement-start', async () => {
+    await openHome(page);
+    await page.locator('#btn-placement').click();
+    await page.locator('#btn-place-numeracy').click();
+    await expect(page.locator('#placement-start-title')).toBeVisible();
+    await expect(page.locator('#placement-years button')).toHaveCount(8);
+  }));
+
+  findings.push(await scan(page, 'placement-question', async () => {
+    await openHome(page);
+    await page.locator('#btn-placement').click();
+    await page.locator('#btn-place-numeracy').click();
+    await page.locator('#btn-place-middle').click();
+    await expect(page.locator('#placement-question')).toBeFocused();
+    await expect(page.locator('#placement-options .btn-option')).toHaveCount(4);
+  }));
+
+  findings.push(await scan(page, 'placement-result', async () => {
+    await finishPlacementPerfect(page);
+    await expect(page.locator('#placement-result-title')).toBeVisible();
+  }));
+
+  findings.push(await scan(page, 'adult-gate', async () => {
+    await openHome(page);
+    await page.locator('#btn-adult').click();
+    await expect(page.locator('#adult-overlay')).toBeVisible();
+    await expect(page.locator('#adult-answer')).toBeFocused();
+  }));
+
+  findings.push(await scan(page, 'adult-years', async () => {
+    await openHome(page);
+    await page.locator('#btn-adult').click();
+    await page.locator('#adult-answer').fill('96');
+    await page.locator('#adult-form button[type="submit"]').click();
+    await page.locator('[data-adult-subject="numeracy"]').click();
+    await expect(page.locator('#adult-years button')).toHaveCount(8);
+  }));
+
+  findings.push(await scan(page, 'map-after-placement', async () => {
+    await finishPlacementPerfect(page);
+    await page.locator('#btn-placement-map').click();
+    await expect(page.locator('#map-board button[data-recommended="true"]').first()).toBeVisible();
+  }));
+
   const report = {
     standard: 'WCAG 2.2 Level A and AA',
     axeTags: WCAG_22_AA,
@@ -136,7 +186,7 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
   });
 
   assertNoErrors();
-  expect(report.screens).toHaveLength(11 + HANDS_ON_TYPES.length);
+  expect(report.screens).toHaveLength(18 + HANDS_ON_TYPES.length);
   if (ENFORCE) {
     expect(report.violations, 'WCAG 2.2 AA violations').toEqual([]);
   }

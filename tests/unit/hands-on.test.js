@@ -14,7 +14,8 @@ import { poolFor } from '../../js/questions/index.js';
 import { demoSpec, handsOnPool } from '../../js/questions/hands-on/pools.js';
 import { applyAnswer } from '../../js/scoring.js';
 import { beginRun, masteryEvent, setQuestion, submitQuestion } from '../../js/missions.js';
-import { poolForSkill, skills } from '../../js/skills.js';
+import { drawPlacementQuestion } from '../../js/placement.js';
+import { poolForSkill, skillById, skills } from '../../js/skills.js';
 
 function prepared(type) {
   return present(demoSpec(type));
@@ -256,6 +257,14 @@ describe('hands-on content', () => {
     }
     const mixed = forPlacement([{ type: 'number-line', text: 'Mark 3' }, { text: 'What is 2 + 2?' }]);
     expect(mixed).toEqual([{ text: 'What is 2 + 2?' }]);
+  });
+
+  it('keeps the warm-up on multiple choice even for a hands-on skill', () => {
+    const skill = skillById('num-y1-line-whole');
+    const question = drawPlacementQuestion(skill, [], () => 0);
+    expect(question.type == null || question.type === 'multiple-choice').toBe(true);
+    expect(question.options).toHaveLength(4);
+    expect(question.options).toContain(question.correct);
   });
 
   it('mounts every demo with a check button, a live region, and an svg', () => {

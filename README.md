@@ -19,6 +19,14 @@ A session is one page load. A correct first try adds at most one credit for that
 
 To add a skill, add its questions, append one object to `skills` in `js/skills.js`, and run `npm test`. The graph tests check cycles, prerequisites, and that every skill has questions.
 
+## Find your starting point
+
+The home screen, and each grade screen, offers a short warm-up called Find your starting point. It is separate for numeracy and for English grammar. A mentor asks 8 to 15 questions from the skill banks already in the graph. A correct answer steps up a year or two, and a miss steps down. The steps get smaller as the warm-up goes on, and it stops early once the year settles. There is no score and no hint. "I'm not sure yet" counts the same as a miss, with no penalty words.
+
+The result says where the adventure starts and marks those skills on the map as a good next step. Skills from earlier years are saved as mastered, with a review due the next day. That is the short end of the normal review ladder, so spaced review still checks them, and the first session can begin at the new year instead of a pile of catch-up. Skills in the placed year stay ready to learn. A later warm-up never removes credit a child has already earned. It can move the suggested start up or down.
+
+The latest start for each subject is also kept on the progress record as `placementYears`, so the map does not open much later years until the child has a real first try at the placed year. The warm-up itself is stored under `futureminds.placement.v1`. Older `futureminds.progress.v1` saves still load. A grown-up can set a year from "Grown-ups: set a starting year" after answering 12 × 8. The grade buttons still start a round.
+
 ## Cast
 
 The mentors are original characters for children about 5 to 13, including classrooms in the UAE and elsewhere. Each one has a name, a short personality, and a leadership value: curiosity, kindness, courage, perseverance, honesty, responsibility, and teamwork. Portraits are original SVG drawn in `js/cast.js`. Add a mentor by adding one object to `cast`. Grade titles run Spark, Helper, Builder, Guide, and Beacon. Celebration lines praise effort and strategy.
@@ -62,7 +70,7 @@ The six types are:
 - **Drag word.** Put words in sentence order, or drop a word into a gap.
 - **Tap word.** Tap a noun, a verb, a mistake, or the place a punctuation mark is missing.
 
-A wrong Check shows a hint and a small visual clue, such as a mark on the tens or one shaded part. A second try can still be right. Only a correct first try adds mastery credit, the same rule as every other question. The grade quick start stays on multiple choice, because a hands-on model takes longer than a placement answer.
+A wrong Check shows a hint and a small visual clue, such as a mark on the tens or one shaded part. A second try can still be right. Only a correct first try adds mastery credit, the same rule as every other question. The warm-up and the grade quick start stay on multiple choice, because a hands-on model takes longer than those short checks.
 
 To add a hands-on question:
 

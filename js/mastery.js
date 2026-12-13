@@ -11,6 +11,9 @@
 // Reviews use expanding gaps: 1, 3, 7, 14, 30, then 60 days. A first-try
 // review moves to the next gap. A second-try review keeps the same gap. A
 // revealed answer sets the next review for tomorrow. Mastery is kept.
+//
+// placementYears is the latest suggested start from the warm-up. It is
+// optional. Missing it on an older save means there is no ceiling.
 
 import { BAG_KEY } from "./bag.js";
 
@@ -23,7 +26,7 @@ export const REVIEW_INTERVALS = [1, 3, 7, 14, 30, 60];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 export function emptyProgress() {
-    return { version: 1, bagMigrated: false, skills: {} };
+    return { version: 1, bagMigrated: false, placementYears: {}, skills: {} };
 }
 
 export function todayIso(now = new Date()) {
@@ -104,12 +107,31 @@ export function isUnlocked(skill, progress) {
     return skill.prerequisites.every((id) => isNearly(progress.skills?.[id]));
 }
 
-export function skillStatus(skill, progress, today) {
+// A placement ceiling keeps later years locked until the child has a real
+// first try at the placed year. Seed credits use a placement-seed session
+// id, so they do not lift the ceiling. Mastered skills stay mastered.
+function heldAbovePlacement(skill, progress, catalog) {
+    const ceiling = progress?.placementYears?.[skill.subject];
+    if (!Number.isInteger(ceiling) || skill.year <= ceiling) return false;
+    if (!Array.isArray(catalog)) return true;
+    const lifted = catalog.some((item) => {
+        if (!item || item.subject !== skill.subject || item.year !== ceiling) return false;
+        const credits = progress.skills?.[item.id]?.credits;
+        if (!Array.isArray(credits)) return false;
+        return credits.some((credit) => credit && typeof credit.session === "string" && !credit.session.startsWith("placement-seed-"));
+    });
+    return !lifted;
+}
+
+export function skillStatus(skill, progress, today, catalog) {
     if (!isUnlocked(skill, progress)) return "locked";
     const record = progress.skills?.[skill.id];
-    if (!isMastered(record)) return "learning";
-    if (!record.dueOn || record.dueOn <= today) return "due";
-    return "mastered";
+    if (isMastered(record)) {
+        if (!record.dueOn || record.dueOn <= today) return "due";
+        return "mastered";
+    }
+    if (heldAbovePlacement(skill, progress, catalog)) return "locked";
+    return "learning";
 }
 
 export function statusLabel(status) {
@@ -172,8 +194,19 @@ export function normalizeProgress(data) {
     return {
         version: 1,
         bagMigrated: data.bagMigrated === true,
+        placementYears: cleanPlacementYears(data.placementYears),
         skills,
     };
+}
+
+function cleanPlacementYears(value) {
+    const years = {};
+    if (!value || typeof value !== "object" || Array.isArray(value)) return years;
+    for (const subject of ["numeracy", "literacy"]) {
+        const year = value[subject];
+        if (Number.isInteger(year) && year >= 1 && year <= 8) years[subject] = year;
+    }
+    return years;
 }
 
 export function loadProgress(storage) {

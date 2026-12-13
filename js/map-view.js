@@ -5,7 +5,7 @@ import { skillById, skills, strandLabel, STRANDS } from "./skills.js";
 const GUIDE = "Locked skills wait until the ones before them are nearly yours. A skill grows from careful first tries on different days, not from one lucky streak.";
 
 function detailFor(skill, progress, today) {
-    const status = skillStatus(skill, progress, today);
+    const status = skillStatus(skill, progress, today, skills);
     const record = progress.skills?.[skill.id];
     const parts = [
         `${skill.name}. Year ${skill.year}. ${strandLabel(skill.subject, skill.strand)}.`,
@@ -23,11 +23,12 @@ function needsLine(skill, progress) {
     return `Needs: ${names.join(" and ")}`;
 }
 
-export function renderSkillMap(doc, { subject, progress, today, onChoose }) {
+export function renderSkillMap(doc, { subject, progress, today, onChoose, recommendedIds = [] }) {
     const board = doc.getElementById("map-board");
     const detail = doc.getElementById("map-detail");
     board.replaceChildren();
 
+    const recommended = new Set(recommendedIds);
     const mine = skills.filter((skill) => skill.subject === subject);
     const years = [...new Set(mine.map((skill) => skill.year))].sort((a, b) => a - b);
 
@@ -63,13 +64,17 @@ export function renderSkillMap(doc, { subject, progress, today, onChoose }) {
             const list = doc.createElement("ul");
             list.className = "skill-list";
             for (const skill of inStrand) {
-                const status = skillStatus(skill, progress, today);
+                const status = skillStatus(skill, progress, today, skills);
                 const item = doc.createElement("li");
                 const button = doc.createElement("button");
                 button.type = "button";
                 button.className = "skill-button";
                 button.dataset.skill = skill.id;
                 button.dataset.status = status;
+                if (recommended.has(skill.id)) {
+                    button.classList.add("is-recommended");
+                    button.dataset.recommended = "true";
+                }
                 if (status === "locked") button.setAttribute("aria-disabled", "true");
 
                 const name = doc.createElement("span");
@@ -79,6 +84,12 @@ export function renderSkillMap(doc, { subject, progress, today, onChoose }) {
                 state.className = "skill-status";
                 state.textContent = statusLabel(status);
                 button.append(name, state);
+                if (recommended.has(skill.id)) {
+                    const next = doc.createElement("span");
+                    next.className = "skill-next";
+                    next.textContent = "A good next step";
+                    button.append(next);
+                }
                 const needs = needsLine(skill, progress);
                 if (needs) {
                     const need = doc.createElement("span");
@@ -86,7 +97,7 @@ export function renderSkillMap(doc, { subject, progress, today, onChoose }) {
                     need.textContent = needs;
                     button.append(need);
                 }
-                const blurb = detailFor(skill, progress, today);
+                const blurb = detailFor(skill, progress, today) + (recommended.has(skill.id) ? " A good next step from your warm-up." : "");
                 button.addEventListener("focus", () => {
                     detail.textContent = blurb;
                 });
