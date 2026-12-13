@@ -1,0 +1,187 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { openHome, startRound, trackErrors } from './helpers.js';
+
+// WCAG 2.2 Level A and AA. Pre-existing violations are reported and written to
+// a11y-report/violations.json. They do not fail the run until A11Y_ENFORCE=1.
+const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+const ENFORCE = process.env.A11Y_ENFORCE === '1';
+
+test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
+  test.setTimeout(120000);
+  const assertNoErrors = trackErrors(page);
+  const findings = [];
+
+  findings.push(await scan(page, 'subject-screen', async () => {
+    await openHome(page);
+  }));
+
+  findings.push(await scan(page, 'grade-screen', async () => {
+    await openHome(page);
+    await page.locator('#subject-screen button[data-subject="numeracy"]').click();
+    await expect(page.locator('#start-screen')).toBeVisible();
+  }));
+
+  findings.push(await scan(page, 'numeracy-grade-1-question', async () => {
+    await startRound(page, 'numeracy', '1');
+  }));
+
+  findings.push(await scan(page, 'literacy-grade-5-question', async () => {
+    await startRound(page, 'literacy', '5');
+  }));
+
+  // A wrong answer paints the chosen button red and the keyed button green,
+  // then moves on after 2s. Hold that frame so axe can see both colors.
+  findings.push(await scan(page, 'numeracy-grade-1-wrong-answer', async () => {
+    await startRound(page, 'numeracy', '1');
+    await page.evaluate(() => {
+      window.__realSetTimeout = window.setTimeout.bind(window);
+      window.setTimeout = () => 0;
+    });
+    const correct = await page.evaluate(() => currentState.currentQuestion.correct);
+    const buttons = page.locator('#options-container .btn-option');
+    const count = await buttons.count();
+    let clicked = false;
+    for (let index = 0; index < count; index += 1) {
+      const label = (await buttons.nth(index).innerText()).replace(/\s+/g, ' ').trim();
+      if (label !== String(correct)) {
+        await buttons.nth(index).click();
+        clicked = true;
+        break;
+      }
+    }
+    expect(clicked).toBe(true);
+    await page.evaluate(() => {
+      window.setTimeout = window.__realSetTimeout;
+    });
+    await expect(page.locator('.btn-option.wrong')).toBeVisible();
+    await expect(page.locator('.btn-option.correct')).toBeVisible();
+  }));
+
+  findings.push(await scan(page, 'meme-overlay', async () => {
+    await startRound(page, 'numeracy', '1');
+    await page.evaluate(() => showMeme());
+    await expect(page.locator('#meme-overlay')).toBeVisible();
+    await expect(page.locator('#meme-text')).not.toHaveText('');
+  }));
+
+  const report = {
+    standard: 'WCAG 2.2 Level A and AA',
+    axeTags: WCAG_22_AA,
+    enforce: ENFORCE,
+    howToEnforce: 'A11Y_ENFORCE=1 npm run test:e2e',
+    screens: findings.map((finding) => finding.screen),
+    violationCount: findings.reduce((sum, finding) => sum + finding.violations.length, 0),
+    incompleteCount: findings.reduce((sum, finding) => sum + finding.incomplete.length, 0),
+    violations: findings.flatMap((finding) => finding.violations),
+    incomplete: findings.flatMap((finding) => finding.incomplete),
+  };
+
+  const directory = path.join(process.cwd(), 'a11y-report');
+  fs.mkdirSync(directory, { recursive: true });
+  const json = JSON.stringify(report, null, 2);
+  fs.writeFileSync(path.join(directory, 'violations.json'), json);
+  const summary = markdownSummary(report);
+  fs.writeFileSync(path.join(directory, 'summary.md'), summary);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+  }
+  console.log(summary);
+
+  await test.info().attach('axe-violations.json', {
+    body: json,
+    contentType: 'application/json',
+  });
+
+  assertNoErrors();
+  expect(report.screens).toHaveLength(6);
+  if (ENFORCE) {
+    expect(report.violations, 'WCAG 2.2 AA violations').toEqual([]);
+  }
+});
+
+async function scan(page, screen, arrange) {
+  await arrange();
+  const results = await new AxeBuilder({ page }).withTags(WCAG_22_AA).analyze();
+  return {
+    screen,
+    violations: results.violations.map((violation) => compact(screen, violation)),
+    incomplete: results.incomplete.map((item) => compact(screen, item)),
+  };
+}
+
+function compact(screen, violation) {
+  return {
+    screen,
+    id: violation.id,
+    impact: violation.impact,
+    help: violation.help,
+    helpUrl: violation.helpUrl,
+    tags: violation.tags,
+    nodes: violation.nodes.map((node) => ({
+      target: node.target,
+      html: node.html,
+      failureSummary: node.failureSummary,
+    })),
+  };
+}
+
+function detailLine(node) {
+  const lines = node.failureSummary.split('\n').map((line) => line.trim()).filter(Boolean);
+  return lines[lines.length - 1] || node.failureSummary;
+}
+
+function markdownSummary(report) {
+  const lines = [
+    '# Accessibility scan',
+    '',
+    `Standard: ${report.standard}.`,
+    `Screens: ${report.screens.join(', ')}.`,
+    `Violations: ${report.violationCount}. Incomplete checks: ${report.incompleteCount}.`,
+    '',
+    'Definite violations fail the run only when `A11Y_ENFORCE=1`. Incomplete checks are axe saying it could not decide.',
+    '',
+  ];
+
+  if (report.violationCount === 0) {
+    lines.push('## Violations', '', 'No WCAG 2.2 A/AA violations.', '');
+  } else {
+    lines.push('## Violations', '');
+    for (const violation of report.violations) {
+      lines.push(`### ${violation.screen} — \`${violation.id}\` (${violation.impact})`, '');
+      lines.push(`${violation.help}`, '');
+      for (const node of violation.nodes) {
+        lines.push(`- \`${node.target.join(' ')}\`: ${detailLine(node)}`);
+      }
+      lines.push('');
+    }
+  }
+
+  if (report.incompleteCount > 0) {
+    lines.push('## Incomplete', '');
+    const groups = new Map();
+    for (const item of report.incomplete) {
+      for (const node of item.nodes) {
+        const key = `${item.screen}\n${detailLine(node)}`;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(node.target.join(' '));
+      }
+    }
+    let lastScreen = '';
+    for (const [key, targets] of groups) {
+      const [screen, reason] = key.split('\n');
+      if (screen !== lastScreen) {
+        lines.push(`### ${screen}`, '');
+        lastScreen = screen;
+      }
+      lines.push(`- ${reason}`);
+      lines.push(`  - ${targets.map((target) => `\`${target}\``).join(', ')}`);
+    }
+    lines.push('');
+  }
+
+  lines.push(`Enforce violations with \`${report.howToEnforce}\`.`, '');
+  return lines.join('\n');
+}
