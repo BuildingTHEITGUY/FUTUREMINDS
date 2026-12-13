@@ -5,6 +5,7 @@ import { loadGame } from '../helpers/game.js';
 import { shuffle } from '../../js/shuffle.js';
 import { applyAnswer } from '../../js/scoring.js';
 import { memoryStorage } from '../../js/bag.js';
+import { violationsIn } from '../../js/ip-denylist.js';
 import { poolFor } from '../../js/questions/index.js';
 import { generateNumGrade2, generateNumGrade3, generateNumGrade5, poolNumGrade2, poolNumGrade5, poolsNumGrade3 } from '../../js/questions/numeracy.js';
 
@@ -50,12 +51,12 @@ describe('question pools', () => {
     }
   });
 
-  it('does not use the non-word Ginja', () => {
+  it('keeps borrowed names and slang out of every question', () => {
     for (const subject of ['numeracy', 'literacy']) {
       for (const grade of [1, 2, 3, 4, 5]) {
         for (const question of poolFor(subject, grade)) {
-          expect(question.text).not.toContain('Ginja');
-          expect(question.options.join(' ')).not.toContain('Ginja');
+          const blob = `${question.text} ${question.options.join(' ')} ${question.hint} ${question.explanation}`;
+          expect(violationsIn(blob), question.text).toEqual([]);
         }
       }
     }

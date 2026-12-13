@@ -1,5 +1,5 @@
 import { createBag } from "./bag.js";
-import { mentors, winMemes } from "./content.js";
+import { cast, castIntro, cheers, gradeLabel, portrait, ranks, valueLine } from "./cast.js";
 import { present } from "./question.js";
 import { poolFor } from "./questions/index.js";
 import { applyAnswer } from "./scoring.js";
@@ -53,6 +53,8 @@ export function createGame(doc, storage) {
     const optionsContainer = doc.getElementById("options-container");
     const mentorSpeech = doc.getElementById("mentor-speech");
     const mentorAvatar = doc.getElementById("mentor-avatar");
+    const mentorName = doc.getElementById("mentor-name");
+    const mentorValue = doc.getElementById("mentor-value");
     const memeText = doc.getElementById("meme-text");
     const feedback = doc.getElementById("feedback");
     const nextButton = doc.getElementById("btn-next");
@@ -152,9 +154,8 @@ export function createGame(doc, storage) {
         state.attempt = 0;
         updateStats();
 
-        const mentor = mentors[Math.floor(Math.random() * mentors.length)];
-        mentorAvatar.innerText = mentor.avatar;
-        mentorSpeech.innerText = mentor.defaultSpeech;
+        const mentor = cast[Math.floor(Math.random() * cast.length)];
+        showMentor(mentor);
         gameHeading.innerText = `${subjectName(state.subject)} · Grade ${state.grade}`;
 
         startScreen.classList.add("hidden");
@@ -168,9 +169,23 @@ export function createGame(doc, storage) {
         );
     }
 
+    function showMentor(person) {
+        mentorAvatar.innerHTML = portrait(person);
+        mentorName.textContent = person.name;
+        mentorValue.textContent = valueLine(person);
+        mentorSpeech.textContent = person.speech;
+    }
+
+    function applyRanks() {
+        for (const button of doc.querySelectorAll("#start-screen [data-grade]")) {
+            const grade = Number.parseInt(button.dataset.grade, 10);
+            if (ranks.some((item) => item.grade === grade)) button.textContent = gradeLabel(grade);
+        }
+    }
+
     function showMeme() {
-        const meme = winMemes[Math.floor(Math.random() * winMemes.length)];
-        memeText.innerText = meme;
+        const cheer = cheers[Math.floor(Math.random() * cheers.length)];
+        memeText.innerText = cheer;
         memeOverlay.classList.remove("hidden");
         doc.body.classList.add("modal-open");
         pageRoot.setAttribute("inert", "");
@@ -300,6 +315,11 @@ export function createGame(doc, storage) {
         nextButton.disabled = true;
         generateQuestion();
     });
+
+    const castNote = doc.getElementById("cast-note");
+    if (castNote) castNote.textContent = castIntro();
+    applyRanks();
+    showMentor(cast[0]);
 
     doc.addEventListener("keydown", onKeyDown);
 

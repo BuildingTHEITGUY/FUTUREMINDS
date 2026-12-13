@@ -1,3 +1,4 @@
+import { cast } from "../cast.js";
 import { drawFair, present } from "../question.js";
 import { OPERATORS, soleResult } from "./operators.js";
 
@@ -21,14 +22,13 @@ function cached(build) {
     };
 }
 
-const NAMES = ["MrBeast", "Naruto", "Speed", "Ninja"];
-const BURGER_STARTS = range(3, 7);
-const BURGERS_GIVEN = range(1, 2);
+const SHARE_STARTS = range(3, 7);
+const SHARE_GIVEN = range(1, 2);
 
-function specNumGrade1(name, start, given) {
+function specNumGrade1(person, start, given) {
     const answer = start - given;
     return {
-        text: `${name} has ${start} burgers. He gives you ${given}. How many are left?`,
+        text: `${person.name} has ${start} stickers. ${person.pronouns.subject} shares ${given} with a friend. How many are left?`,
         correct: String(answer),
         options: [answer, answer + 1, answer - 1, answer + 2].map(String),
         hint: "Start with how many there are, then take away the ones that are given away.",
@@ -38,9 +38,9 @@ function specNumGrade1(name, start, given) {
 
 export const poolNumGrade1 = cached(() => {
     const pool = [];
-    for (const name of NAMES) {
-        for (const start of BURGER_STARTS) {
-            for (const given of BURGERS_GIVEN) pool.push(specNumGrade1(name, start, given));
+    for (const person of cast) {
+        for (const start of SHARE_STARTS) {
+            for (const given of SHARE_GIVEN) pool.push(specNumGrade1(person, start, given));
         }
     }
     return pool;
@@ -48,10 +48,10 @@ export const poolNumGrade1 = cached(() => {
 
 export function generateNumGrade1(exclude = []) {
     return drawFair(() => {
-        const name = NAMES[Math.floor(Math.random() * NAMES.length)];
-        const start = BURGER_STARTS[Math.floor(Math.random() * BURGER_STARTS.length)];
-        const given = BURGERS_GIVEN[Math.floor(Math.random() * BURGERS_GIVEN.length)];
-        return specNumGrade1(name, start, given);
+        const person = cast[Math.floor(Math.random() * cast.length)];
+        const start = SHARE_STARTS[Math.floor(Math.random() * SHARE_STARTS.length)];
+        const given = SHARE_GIVEN[Math.floor(Math.random() * SHARE_GIVEN.length)];
+        return specNumGrade1(person, start, given);
     }, exclude, poolNumGrade1);
 }
 
@@ -139,34 +139,34 @@ export function generateNumGrade3(exclude = []) {
     return present(source[Math.floor(Math.random() * source.length)]);
 }
 
-const CLONES_ALREADY = range(2, 4);
-const CLONE_GROUPS = range(3, 6);
+const CARDS_MADE = range(2, 4);
+const FRIEND_GROUPS = range(3, 6);
 
 function specNumGrade4(alreadyHas, groups) {
-    const perSign = 2;
-    const total = groups * perSign + alreadyHas;
+    const perFriend = 2;
+    const total = groups * perFriend + alreadyHas;
     const stillNeeded = total - alreadyHas;
     return {
-        text: `Naruto needs ${total} shadow clones. He has ${alreadyHas}. Each hand sign makes ${perSign}. How many more hand signs?`,
+        text: `The welcome team needs ${total} cards. They have made ${alreadyHas}. Each friend makes ${perFriend} cards. How many more friends are needed?`,
         correct: String(groups),
         options: [groups, groups + 1, groups - 1, groups + 2].map(String),
-        hint: "First work out how many clones are still needed. Each hand sign makes 2.",
-        explanation: `He needs ${total} and already has ${alreadyHas}, so ${stillNeeded} clones are still needed. ${stillNeeded} ÷ ${perSign} = ${groups} hand signs.`,
+        hint: "First work out how many cards are still needed. Each friend makes 2.",
+        explanation: `The team needs ${total} and already has ${alreadyHas}, so ${stillNeeded} cards are still needed. ${stillNeeded} ÷ ${perFriend} = ${groups} friends.`,
     };
 }
 
 export const poolNumGrade4 = cached(() => {
     const pool = [];
-    for (const alreadyHas of CLONES_ALREADY) {
-        for (const groups of CLONE_GROUPS) pool.push(specNumGrade4(alreadyHas, groups));
+    for (const alreadyHas of CARDS_MADE) {
+        for (const groups of FRIEND_GROUPS) pool.push(specNumGrade4(alreadyHas, groups));
     }
     return pool;
 });
 
 export function generateNumGrade4(exclude = []) {
     return drawFair(() => {
-        const alreadyHas = CLONES_ALREADY[Math.floor(Math.random() * CLONES_ALREADY.length)];
-        const groups = CLONE_GROUPS[Math.floor(Math.random() * CLONE_GROUPS.length)];
+        const alreadyHas = CARDS_MADE[Math.floor(Math.random() * CARDS_MADE.length)];
+        const groups = FRIEND_GROUPS[Math.floor(Math.random() * FRIEND_GROUPS.length)];
         return specNumGrade4(alreadyHas, groups);
     }, exclude, poolNumGrade4);
 }
@@ -185,7 +185,7 @@ function specNumGrade5(a, b, c) {
     const options = [answer, leftToRight, answer + c, leftToRight - b];
     if (new Set(options).size !== 4) return null;
     return {
-        text: `Defeat the boss using PEMDAS: ${a} + ${b} x ${c} = ?`,
+        text: `Use PEMDAS: ${a} + ${b} x ${c} = ?`,
         correct: String(answer),
         options: options.map(String),
         hint: "Multiply before you add. Do not work strictly from left to right.",

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { violationsIn } from '../../js/ip-denylist.js';
 import { poolFor } from '../../js/questions/index.js';
 
 const MINIMUM = 40;
@@ -118,33 +119,6 @@ const MODALS = new Set(['should', 'must', 'might', 'will', 'can', 'could', 'woul
 
 const RELATIVE = /\b(who|which|where|when|whose|that)\b/i;
 
-const BANNED = [
-  /\bnaruto\b/i,
-  /\bmr\.?\s?beast\b/i,
-  /\bgoku\b/i,
-  /\bsakura\b/i,
-  /\bishowspeed\b/i,
-  /\bshowspeed\b/i,
-  /\bginja\b/i,
-  /\bdattebayo\b/i,
-  /\bpokemon\b/i,
-  /\bpikachu\b/i,
-  /\bharry potter\b/i,
-  /\bdisney\b/i,
-  /\belsa\b/i,
-  /\bspiderman\b/i,
-  /\bspider-man\b/i,
-  /\bminecraft\b/i,
-  /\bsheesh\b/i,
-  /\brizz\b/i,
-  /\bsigma\b/i,
-  /\byoutube\b/i,
-  /\bgonna\b/i,
-  /\bwanna\b/i,
-  /\bbro\b/i,
-  /\blol\b/i,
-];
-
 function expectsAn(phrase) {
   const sound = phrase.toLowerCase();
   if (sound.startsWith('hour')) return true;
@@ -182,7 +156,7 @@ describe('english bank', () => {
           expect(item.explanation.toLowerCase().includes(item.correct.toLowerCase()), item.text).toBe(true);
         }
         const blob = `${item.text} ${item.options.join(' ')} ${item.hint} ${item.explanation}`;
-        for (const pattern of BANNED) expect(blob, item.text).not.toMatch(pattern);
+        expect(violationsIn(blob), item.text).toEqual([]);
         topics.set(item.topic, (topics.get(item.topic) ?? 0) + 1);
       }
 

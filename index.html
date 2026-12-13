@@ -13,6 +13,7 @@
             <section id="subject-screen" class="screen active" aria-labelledby="home-title">
                 <h1 id="home-title" class="title" tabindex="-1">FUTURE MINDS</h1>
                 <p class="subtitle">Choose your path to leadership!</p>
+                <p class="cast-note" id="cast-note">Mentors stand for curiosity, kindness, courage, perseverance, honesty, responsibility, and teamwork.</p>
 
                 <nav class="grade-selection" aria-label="Choose a subject">
                     <button class="btn-grade" type="button" data-subject="numeracy"><span aria-hidden="true">🔢 </span>Numeracy (Math &amp; Logic)</button>
@@ -26,14 +27,14 @@
 
             <section id="start-screen" class="screen hidden" aria-labelledby="subject-title">
                 <h1 class="title" id="subject-title" tabindex="-1">NUMERACY</h1>
-                <p class="subtitle">Select your rank to begin!</p>
+                <p class="subtitle">Choose your grade to begin!</p>
 
                 <nav class="grade-selection" aria-label="Choose a grade">
-                    <button class="btn-grade" type="button" data-grade="1">Grade 1 (Rookie)</button>
-                    <button class="btn-grade" type="button" data-grade="2">Grade 2 (Genin)</button>
-                    <button class="btn-grade" type="button" data-grade="3">Grade 3 (Pro)</button>
-                    <button class="btn-grade" type="button" data-grade="4">Grade 4 (Sigma)</button>
-                    <button class="btn-grade" type="button" data-grade="5">Grade 5 (Hokage)</button>
+                    <button class="btn-grade" type="button" data-grade="1">Grade 1 (Spark)</button>
+                    <button class="btn-grade" type="button" data-grade="2">Grade 2 (Helper)</button>
+                    <button class="btn-grade" type="button" data-grade="3">Grade 3 (Builder)</button>
+                    <button class="btn-grade" type="button" data-grade="4">Grade 4 (Guide)</button>
+                    <button class="btn-grade" type="button" data-grade="5">Grade 5 (Beacon)</button>
                 </nav>
                 <button id="btn-back-subject" class="btn-small" type="button">Back to Subjects</button>
             </section>
@@ -51,8 +52,12 @@
                 </header>
 
                 <div class="mentor-container">
-                    <div class="mentor-avatar" id="mentor-avatar" aria-hidden="true">🦊</div>
-                    <p class="mentor-speech" id="mentor-speech">Let's go! Dattebayo!</p>
+                    <div class="mentor-avatar" id="mentor-avatar"></div>
+                    <div class="mentor-card">
+                        <p class="mentor-name" id="mentor-name">Noor</p>
+                        <p class="mentor-value" id="mentor-value">Leads with curiosity</p>
+                        <p class="mentor-speech" id="mentor-speech">Ooh, a puzzle! What do you notice first?</p>
+                    </div>
                 </div>
 
                 <div class="question-container">
@@ -70,7 +75,7 @@
 
     <div id="meme-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="meme-text">
         <div class="meme-content">
-            <h2 id="meme-text" tabindex="-1">SHEESH!</h2>
+            <h2 id="meme-text" tabindex="-1">Great effort! 💪</h2>
             <button id="btn-continue" class="btn-large" type="button">Next Level</button>
         </div>
     </div>

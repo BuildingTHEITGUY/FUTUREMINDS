@@ -1,6 +1,6 @@
 # Future Minds
 
-Future Minds is a gamified maths and English grammar game for kids, from Grade 1 through Grade 5. Pick a path, pick a rank, and answer questions:
+Future Minds is a gamified maths and English grammar game for kids, from Grade 1 through Grade 5. Pick a path, pick a grade, and answer questions:
 
 - **Numeracy** — word problems, patterns, operators, and order of operations
 - **Literacy** — English grammar and vocabulary, graded to follow UK National Curriculum Appendix 2 from Year 1 to Year 5
@@ -9,7 +9,13 @@ The live site is [kids.buildingtheitguy.com](https://kids.buildingtheitguy.com/)
 
 The game is static files: `index.html`, `style.css`, and the modules under `js/`. There is no build step. Serve the folder as-is. The browser loads `js/main.js` as a native module, which needs that server. The Node tooling in this repo is for tests only and is not part of the deployed site.
 
-Question generators live in `js/questions/` (one file per subject, with the English bank split by grade under `js/questions/english/`). `js/game.js` holds the round. `js/bag.js` walks each subject and grade's pool in a shuffled order and saves the place in `localStorage`, so a question is not repeated until every other question in that pool has been seen, including after the page is closed. `js/scoring.js` decides what a right or wrong answer does. Mentors and win lines live in `js/content.js`. A new grade is a generator plus a pool, registered in `js/questions/index.js`.
+Question generators live in `js/questions/` (one file per subject, with the English bank split by grade under `js/questions/english/`). `js/game.js` holds the round. `js/bag.js` walks each subject and grade's pool in a shuffled order and saves the place in `localStorage`, so a question is not repeated until every other question in that pool has been seen, including after the page is closed. `js/scoring.js` decides what a right or wrong answer does. Mentors, grade titles, and celebration lines live in `js/cast.js`. A new grade is a generator plus a pool, registered in `js/questions/index.js`.
+
+## Cast
+
+The mentors are original characters for children about 5 to 13, including classrooms in the UAE and elsewhere. Each one has a name, a short personality, and a leadership value: curiosity, kindness, courage, perseverance, honesty, responsibility, and teamwork. Portraits are original SVG drawn in `js/cast.js`. Add a mentor by adding one object to `cast`. Grade titles run Spark, Helper, Builder, Guide, and Beacon. Celebration lines praise effort and strategy.
+
+`js/ip-denylist.js` is the list of borrowed names and phrases that must not come back. Add a lowercase phrase to `bannedTerms` to extend it. `npm test` scans the repository and fails if any phrase shows up outside that file.
 
 ## Run it locally
 
@@ -68,6 +74,7 @@ The page is built for WCAG 2.2 Level A and AA, including children who use a keyb
 - The reward moment is a dialog: focus moves in, Tab stays inside, and Escape or Next Level returns focus to the next question.
 - Keys 1 to 4 answer the current question. Buttons are at least 44px.
 - The page language is English, with a skip link, landmarks, and one heading per screen.
+- Mentor portraits are original SVG. Each portrait has a text alternative that names the mentor and the strength they stand for.
 - Outfit is self-hosted under the SIL Open Font License (`fonts/`). Nothing asks a third party for a font.
 - `prefers-reduced-motion` turns off the wrong-answer shake and other motion.
 
