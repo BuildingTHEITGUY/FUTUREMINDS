@@ -47,7 +47,7 @@ function take(state, ids, random) {
 }
 
 export function frontierSkills({ skills, progress, subject, focusYear, today }) {
-    const learning = skills.filter((skill) => skill.subject === subject && skillStatus(skill, progress, today) === "learning");
+    const learning = skills.filter((skill) => skill.subject === subject && skillStatus(skill, progress, today, skills) === "learning");
     const inYear = learning.filter((skill) => skill.year === focusYear);
     if (inYear.length) return inYear;
     const below = learning.filter((skill) => skill.year < focusYear);
@@ -64,11 +64,11 @@ export function frontierSkills({ skills, progress, subject, focusYear, today }) 
 }
 
 export function dueSkills({ skills, progress, subject, today }) {
-    return skills.filter((skill) => skill.subject === subject && skillStatus(skill, progress, today) === "due");
+    return skills.filter((skill) => skill.subject === subject && skillStatus(skill, progress, today, skills) === "due");
 }
 
-function playable(skill, progress, today) {
-    const status = skillStatus(skill, progress, today);
+function playable(skill, progress, today, catalog) {
+    const status = skillStatus(skill, progress, today, catalog);
     return status === "learning" || status === "mastered" || status === "due";
 }
 
@@ -95,7 +95,7 @@ export function createScheduler(random = Math.random) {
             const focus = input.focusSkillId
                 ? input.skills.find((skill) => skill.id === input.focusSkillId && skill.subject === input.subject)
                 : null;
-            const focusOk = focus && playable(focus, input.progress, input.today);
+            const focusOk = focus && playable(focus, input.progress, input.today, input.skills);
             const reviewTurn = due.length > 0 && turn % 4 === 0;
 
             if (reviewTurn) {
@@ -120,7 +120,7 @@ export function createScheduler(random = Math.random) {
                 return { skillId: picked.id, role: "review", turn };
             }
 
-            const mastered = input.skills.filter((skill) => skill.subject === input.subject && skillStatus(skill, input.progress, input.today) === "mastered");
+            const mastered = input.skills.filter((skill) => skill.subject === input.subject && skillStatus(skill, input.progress, input.today, input.skills) === "mastered");
             if (mastered.length > 0) {
                 const picked = take(practiceState, mastered.map((skill) => skill.id), random);
                 practiceState = picked.state;
