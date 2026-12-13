@@ -97,6 +97,37 @@ export async function finishMissionWithKeyboard(page, id = 'noor-notice') {
   await expect(page.locator('#mission-overlay')).toBeVisible();
 }
 
+export async function answerPlacementCorrectly(page) {
+  await expect(page.locator('#placement-question')).toBeFocused();
+  const before = await page.locator('#placement-question').innerText();
+  const correct = await page.evaluate(() => String(placementState.question.correct));
+  const index = await page.locator('#placement-options .btn-option').evaluateAll((buttons, key) => {
+    return buttons.findIndex((button) => button.getAttribute('data-choice') === key);
+  }, correct);
+  if (index < 0) throw new Error(`Missing placement choice for ${correct}`);
+  await page.keyboard.press(String(index + 1));
+  await expect.poll(async () => {
+    if (await page.locator('#placement-result').isVisible()) return 'done';
+    const text = await page.locator('#placement-question').innerText();
+    const focused = await page.locator('#placement-question').evaluate((node) => node === document.activeElement);
+    if (text !== before && focused) return 'next';
+    return '';
+  }).not.toBe('');
+}
+
+export async function finishPlacementPerfect(page) {
+  await openHome(page);
+  await page.locator('#btn-placement').click();
+  await page.locator('#btn-place-numeracy').click();
+  await page.locator('#btn-place-middle').click();
+  await expect(page.locator('#placement-question')).toBeFocused();
+  for (let guard = 0; guard < 20; guard += 1) {
+    if (await page.locator('#placement-result').isVisible()) return;
+    await answerPlacementCorrectly(page);
+  }
+  await expect(page.locator('#placement-result')).toBeVisible();
+}
+
 export async function answerWrong(page) {
   const correct = await page.evaluate(() => currentState.currentQuestion.correct);
   return clickEnabled(page, (choice) => choice !== String(correct));

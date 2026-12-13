@@ -19,6 +19,12 @@
                     <button class="btn-grade" type="button" data-subject="numeracy"><span aria-hidden="true">🔢 </span>Numeracy (Math &amp; Logic)</button>
                     <button class="btn-grade" type="button" data-subject="literacy"><span aria-hidden="true">📚 </span>Literacy (Words &amp; Reading)</button>
                 </nav>
+                <div class="placement-card">
+                    <p id="placement-invite">New here? A short warm-up with a mentor finds a friendly place to begin.</p>
+                    <button id="btn-placement" class="btn-grade" type="button">Find your starting point</button>
+                    <button id="btn-placement-later" class="btn-small" type="button">Maybe later</button>
+                </div>
+                <button id="btn-adult" class="btn-small btn-adult" type="button">Grown-ups: set a starting year</button>
                 <button id="btn-map" class="btn-map" type="button">Skill map</button>
                 <button id="btn-missions" class="btn-map" type="button">Leader missions</button>
 
@@ -38,6 +44,8 @@
                     <button class="btn-grade" type="button" data-grade="4">Grade 4 (Guide)</button>
                     <button class="btn-grade" type="button" data-grade="5">Grade 5 (Beacon)</button>
                 </nav>
+                <button id="btn-placement-grades" class="btn-map" type="button">Find your starting point</button>
+                <button id="btn-adult-grades" class="btn-small" type="button">Grown-ups: set a starting year</button>
                 <button id="btn-map-grades" class="btn-small" type="button">Skill map</button>
                 <button id="btn-back-subject" class="btn-small" type="button">Back to Subjects</button>
             </section>
@@ -66,6 +74,7 @@
                     <li>Mastered means careful practice made it stick.</li>
                     <li>Due for review means it is time to practise again.</li>
                     <li>Locked means an earlier skill comes first.</li>
+                    <li id="map-legend-next" class="hidden">A good next step is where the warm-up suggests you grow.</li>
                 </ul>
                 <div id="map-board"></div>
                 <p id="map-detail" class="map-detail" role="status" aria-live="polite"></p>
@@ -115,6 +124,69 @@
                 </div>
             </section>
 
+            <section id="placement-screen" class="screen hidden" aria-labelledby="placement-heading">
+                <header class="header">
+                    <div class="header-status">
+                        <h1 id="placement-heading" class="game-heading" tabindex="-1">Find your starting point</h1>
+                        <p id="placement-kicker" class="skill-label">A short warm-up</p>
+                    </div>
+                    <button id="btn-placement-quit" class="btn-small" type="button">Back</button>
+                </header>
+                <div class="mentor-container">
+                    <div class="mentor-avatar" id="placement-mentor-avatar"></div>
+                    <div class="mentor-card">
+                        <p class="mentor-name" id="placement-mentor-name">Noor</p>
+                        <p class="mentor-value" id="placement-mentor-value">Leads with curiosity</p>
+                        <p class="mentor-speech" id="placement-mentor-speech">Ooh, a puzzle! What do you notice first?</p>
+                    </div>
+                </div>
+                <div id="placement-choose" class="question-container">
+                    <h2 id="placement-choose-title" tabindex="-1">Which path should we warm up?</h2>
+                    <p id="placement-choose-help" class="answer-help">Pick one. You can warm up the other path later.</p>
+                    <div class="grade-selection placement-actions" role="group" aria-labelledby="placement-choose-title">
+                        <button id="btn-place-numeracy" class="btn-grade" type="button">Numeracy</button>
+                        <button id="btn-place-literacy" class="btn-grade" type="button">English grammar</button>
+                    </div>
+                </div>
+                <div id="placement-start" class="question-container hidden">
+                    <h2 id="placement-start-title" tabindex="-1">Where should this warm-up begin?</h2>
+                    <p id="placement-start-help" class="answer-help">The middle is about Year 4, and it is a good start if you are not sure.</p>
+                    <button id="btn-place-middle" class="btn-large" type="button">Start in the middle</button>
+                    <p class="placement-or">Or begin near a year you already know.</p>
+                    <div id="placement-years" class="year-choices" role="group" aria-label="Begin near a year"></div>
+                </div>
+                <div id="placement-ask" class="question-container hidden">
+                    <h2 id="placement-question" tabindex="-1" aria-describedby="placement-help">Warm-up</h2>
+                    <p id="placement-help" class="answer-help">Press 1, 2, 3, or 4, or tap an answer. Not sure yet is okay.</p>
+                    <div id="placement-options" class="options-grid" role="group" aria-labelledby="placement-question"></div>
+                    <button id="btn-placement-unsure" class="btn-unsure" type="button">I'm not sure yet</button>
+                    <div id="placement-feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+                </div>
+            </section>
+
+            <section id="placement-result" class="screen hidden" aria-labelledby="placement-result-title">
+                <div class="mentor-container">
+                    <div class="mentor-avatar" id="placement-result-avatar"></div>
+                    <div class="mentor-card">
+                        <p class="mentor-name" id="placement-result-name">Noor</p>
+                        <p class="mentor-value" id="placement-result-value">Leads with curiosity</p>
+                        <p class="mentor-speech" id="placement-result-speech">This is a great place to grow. One skill at a time.</p>
+                    </div>
+                </div>
+                <div class="question-container">
+                    <h1 id="placement-result-title" class="result-title" tabindex="-1" aria-describedby="placement-result-lead">Here's where your adventure starts</h1>
+                    <p id="placement-result-lead" class="result-lead"></p>
+                    <h2 id="placement-result-next" class="map-cast-label">Good skills to try next</h2>
+                    <ul id="placement-result-skills" class="result-skills" aria-labelledby="placement-result-next"></ul>
+                    <div class="placement-actions">
+                        <button id="btn-placement-map" class="btn-large" type="button">Show these on the skill map</button>
+                        <button id="btn-placement-begin" class="btn-grade" type="button">Start with this skill</button>
+                        <button id="btn-placement-adult" class="btn-small" type="button">Grown-ups: change this year</button>
+                        <button id="btn-placement-home" class="btn-small" type="button">Back home</button>
+                    </div>
+                </div>
+            </section>
+
             <section id="game-screen" class="screen hidden" aria-labelledby="game-heading">
                 <header class="header">
                     <div class="header-status">
@@ -155,6 +227,29 @@
             <h2 id="mission-done-title" tabindex="-1">Mission complete</h2>
             <p id="mission-done-text"></p>
             <button id="btn-mission-done" class="btn-large" type="button">Back to missions</button>
+        </div>
+    </div>
+
+    <div id="adult-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="adult-title">
+        <div class="meme-content adult-panel">
+            <h2 id="adult-title" tabindex="-1">Grown-ups</h2>
+            <div id="adult-gate">
+                <form id="adult-form">
+                    <label id="adult-lead" for="adult-answer">A grown-up can set a starting year. What is 12 × 8?</label>
+                    <input id="adult-answer" name="adult-answer" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false">
+                    <p id="adult-feedback" class="feedback" role="status" aria-live="polite"></p>
+                    <button class="btn-large" type="submit">Continue</button>
+                </form>
+            </div>
+            <div id="adult-pick" class="hidden">
+                <p id="adult-pick-lead">Choose a path, then a starting year. This does not erase what a child has already learned.</p>
+                <div id="adult-subjects" class="grade-selection placement-actions" role="group" aria-label="Choose a path">
+                    <button class="btn-grade" type="button" data-adult-subject="numeracy">Numeracy</button>
+                    <button class="btn-grade" type="button" data-adult-subject="literacy">English grammar</button>
+                </div>
+                <div id="adult-years" class="year-choices hidden" role="group" aria-labelledby="adult-pick-lead"></div>
+            </div>
+            <button id="btn-adult-cancel" class="btn-small" type="button">Cancel</button>
         </div>
     </div>
 
