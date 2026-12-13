@@ -22,18 +22,26 @@ export async function startRound(page, subject, grade) {
   await expect(page.locator('#mentor-speech')).not.toHaveText('');
 }
 
-// Clicks the choice the game itself marked correct, so a known generator bug
-// (two mathematically true grade 3 operators) does not fail the smoke test.
-export async function answerCorrectly(page) {
-  const correct = await page.evaluate(() => currentState.currentQuestion.correct);
-  const buttons = page.locator('#options-container .btn-option');
+async function clickEnabled(page, predicate) {
+  const buttons = page.locator('#options-container .btn-option:not([disabled])');
   const count = await buttons.count();
   for (let index = 0; index < count; index += 1) {
-    const label = (await buttons.nth(index).innerText()).replace(/\s+/g, ' ').trim();
-    if (label === String(correct).replace(/\s+/g, ' ').trim()) {
+    const choice = await buttons.nth(index).getAttribute('data-choice');
+    if (predicate(choice)) {
       await buttons.nth(index).click();
-      return correct;
+      return choice;
     }
   }
-  throw new Error(`No choice matched the keyed answer ${JSON.stringify(correct)}`);
+  throw new Error('No matching choice');
+}
+
+export async function answerCorrectly(page) {
+  const correct = await page.evaluate(() => currentState.currentQuestion.correct);
+  await clickEnabled(page, (choice) => choice === String(correct));
+  return correct;
+}
+
+export async function answerWrong(page) {
+  const correct = await page.evaluate(() => currentState.currentQuestion.correct);
+  return clickEnabled(page, (choice) => choice !== String(correct));
 }

@@ -191,6 +191,7 @@ button {
     font-size: 2rem;
     margin-bottom: 30px;
     line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
 .options-grid {
@@ -206,6 +207,20 @@ button {
     padding: 20px;
     border-radius: 15px;
     font-size: 1.5rem;
+    overflow-wrap: anywhere;
+}
+
+.option-label,
+.option-status {
+    display: block;
+}
+
+.option-status {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
 }
 
 .btn-option:hover {
@@ -223,7 +238,76 @@ button {
 .btn-option.wrong {
     background: #ff0000;
     border-color: #ff0000;
+    color: white;
     animation: shake 0.5s;
+}
+
+.btn-option:disabled {
+    cursor: default;
+}
+
+.btn-option.correct:disabled,
+.btn-option.wrong:disabled {
+    opacity: 1;
+}
+
+.btn-option.correct:hover,
+.btn-option.wrong:hover,
+.btn-option:disabled:hover {
+    transform: none;
+}
+
+.btn-option.correct:hover {
+    background: #00ff00;
+    color: black;
+}
+
+.btn-option.wrong:hover {
+    background: #ff0000;
+    color: white;
+}
+
+.feedback:empty {
+    height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+}
+
+.feedback:not(:empty) {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    text-align: left;
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #1a1740;
+    border: 2px solid var(--secondary);
+    line-height: 1.4;
+}
+
+.feedback-icon {
+    flex: 0 0 auto;
+    font-size: 1.4rem;
+    line-height: 1.2;
+}
+
+.feedback-hint {
+    border-color: #ffcc00;
+}
+
+.feedback-explain {
+    border-color: #ff8a80;
+}
+
+.feedback-ok {
+    border-color: #00ff00;
+}
+
+#btn-next {
+    margin-top: 18px;
 }
 
 /* Overlay / Meme */

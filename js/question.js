@@ -10,7 +10,12 @@ export function present(spec) {
     if (options.length !== 4 || new Set(options).size !== 4 || copies !== 1) {
         throw new Error(`Unfair question: ${spec.text} [${options.join(", ")}] key ${correct}`);
     }
-    return { text: spec.text, correct, options };
+    const hint = typeof spec.hint === "string" ? spec.hint.trim() : "";
+    const explanation = typeof spec.explanation === "string" ? spec.explanation.trim() : "";
+    if (!hint || !explanation) {
+        throw new Error(`Question needs a hint and an explanation: ${spec.text}`);
+    }
+    return { text: spec.text, correct, options, hint, explanation };
 }
 
 // `sample` draws one spec the way the grade's dice do (it may return null

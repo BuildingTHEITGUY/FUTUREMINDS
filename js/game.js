@@ -1,10 +1,22 @@
+import { createBag } from "./bag.js";
 import { mentors, winMemes } from "./content.js";
-import { generatorFor } from "./questions/index.js";
+import { present } from "./question.js";
+import { poolFor } from "./questions/index.js";
 import { applyAnswer } from "./scoring.js";
 
-// A new question must not be one of the previous five. Every grade's pool
-// has more than five stems, so this never has to give up and repeat.
-const RECENT_LIMIT = 5;
+// Each subject and grade has a shuffle bag saved on the device. A question
+// is not shown again until every other question in that pool has been shown.
+function storageFor(doc, storage) {
+    if (storage) return storage;
+    const view = doc.defaultView;
+    if (view && view.localStorage) return view.localStorage;
+    return {
+        getItem() {
+            return null;
+        },
+        setItem() {},
+    };
+}
 
 function createState() {
     return {
@@ -12,15 +24,15 @@ function createState() {
         grade: 1,
         score: 0,
         streak: 0,
+        attempt: 0,
         currentQuestion: null,
-        recentTexts: [],
-        recentSubject: null,
-        recentGrade: null,
     };
 }
 
-export function createGame(doc) {
+export function createGame(doc, storage) {
     const state = createState();
+    const bag = createBag(storageFor(doc, storage));
+    const view = doc.defaultView;
 
     const subjectScreen = doc.getElementById("subject-screen");
     const startScreen = doc.getElementById("start-screen");
@@ -34,43 +46,80 @@ export function createGame(doc) {
     const mentorSpeech = doc.getElementById("mentor-speech");
     const mentorAvatar = doc.getElementById("mentor-avatar");
     const memeText = doc.getElementById("meme-text");
+    const feedback = doc.getElementById("feedback");
+    const nextButton = doc.getElementById("btn-next");
 
     function updateStats() {
         scoreDisplay.innerText = `Score: ${state.score}`;
         streakDisplay.innerText = `🔥 Streak: ${state.streak}`;
     }
 
+    function clearFeedback() {
+        feedback.className = "feedback";
+        feedback.replaceChildren();
+        nextButton.classList.add("hidden");
+        nextButton.disabled = true;
+    }
+
+    function setFeedback(kind, message) {
+        feedback.className = `feedback feedback-${kind}`;
+        const icon = doc.createElement("span");
+        icon.className = "feedback-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = kind === "hint" ? "💡" : kind === "explain" ? "📘" : "✓";
+        const text = doc.createElement("span");
+        text.className = "feedback-text";
+        text.textContent = message;
+        feedback.replaceChildren(icon, text);
+    }
+
+    function showStatus(button, className, status) {
+        button.classList.add(className);
+        button.disabled = true;
+        let statusNode = button.querySelector(".option-status");
+        if (!statusNode) {
+            statusNode = doc.createElement("span");
+            statusNode.className = "option-status";
+            button.append(statusNode);
+        }
+        statusNode.textContent = status;
+    }
+
+    function optionButtons() {
+        return [...optionsContainer.querySelectorAll(".btn-option")];
+    }
+
     function displayQuestion(question) {
         questionText.innerText = question.text;
         optionsContainer.innerHTML = "";
+        clearFeedback();
         for (const option of question.options) {
             const button = doc.createElement("button");
+            button.type = "button";
             button.className = "btn-option";
-            button.innerText = option;
+            button.dataset.choice = option;
+            const label = doc.createElement("span");
+            label.className = "option-label";
+            label.textContent = option;
+            button.append(label);
             button.addEventListener("click", () => handleAnswer(button, option));
             optionsContainer.appendChild(button);
         }
     }
 
     function generateQuestion() {
-        if (state.recentSubject !== state.subject || state.recentGrade !== state.grade) {
-            state.recentTexts = [];
-            state.recentSubject = state.subject;
-            state.recentGrade = state.grade;
-        }
-        const generate = generatorFor(state.subject, state.grade);
-        const question = generate(state.recentTexts);
-        state.recentTexts = [...state.recentTexts, question.text].slice(-RECENT_LIMIT);
+        const pool = poolFor(state.subject, state.grade);
+        const spec = bag.next(state.subject, state.grade, pool);
+        const question = present(spec);
         state.currentQuestion = question;
+        state.attempt = 0;
         displayQuestion(question);
     }
 
     function startGame() {
         state.score = 0;
         state.streak = 0;
-        state.recentTexts = [];
-        state.recentSubject = state.subject;
-        state.recentGrade = state.grade;
+        state.attempt = 0;
         updateStats();
 
         const mentor = mentors[Math.floor(Math.random() * mentors.length)];
@@ -89,28 +138,40 @@ export function createGame(doc) {
     }
 
     function handleAnswer(button, selected) {
-        const correct = state.currentQuestion.correct;
-        for (const optionButton of optionsContainer.querySelectorAll(".btn-option")) {
-            optionButton.disabled = true;
-        }
-
+        if (button.disabled) return;
         const result = applyAnswer(state, selected);
         mentorSpeech.innerText = result.speech;
         updateStats();
 
         if (result.correct) {
-            button.classList.add("correct");
-        } else {
-            button.classList.add("wrong");
-            for (const optionButton of optionsContainer.querySelectorAll(".btn-option")) {
-                if (optionButton.innerText === correct) optionButton.classList.add("correct");
-            }
+            for (const optionButton of optionButtons()) optionButton.disabled = true;
+            showStatus(button, "correct", "Correct");
+            setFeedback("ok", "Correct!");
+            view.setTimeout(() => {
+                if (result.celebrate) showMeme();
+                else generateQuestion();
+            }, result.delay);
+            return;
         }
 
-        setTimeout(() => {
-            if (result.celebrate) showMeme();
-            else generateQuestion();
-        }, result.delay);
+        if (result.retry) {
+            showStatus(button, "wrong", "Not this one");
+            setFeedback("hint", `Not quite. Hint: ${result.hint}`);
+            const nextEnabled = optionsContainer.querySelector(".btn-option:not(:disabled)");
+            if (nextEnabled) nextEnabled.focus();
+            return;
+        }
+
+        const correct = state.currentQuestion.correct;
+        for (const optionButton of optionButtons()) {
+            if (optionButton.dataset.choice === correct) showStatus(optionButton, "correct", "Answer");
+            else if (optionButton === button) showStatus(optionButton, "wrong", "Not this one");
+            else optionButton.disabled = true;
+        }
+        setFeedback("explain", `The answer is ${correct}. ${result.explanation}`);
+        nextButton.disabled = false;
+        nextButton.classList.remove("hidden");
+        nextButton.focus();
     }
 
     doc.querySelectorAll("#subject-screen .btn-grade").forEach((button) => {
@@ -142,6 +203,12 @@ export function createGame(doc) {
 
     doc.getElementById("btn-continue").addEventListener("click", () => {
         memeOverlay.classList.add("hidden");
+        generateQuestion();
+    });
+
+    nextButton.addEventListener("click", () => {
+        if (nextButton.disabled) return;
+        nextButton.disabled = true;
         generateQuestion();
     });
 

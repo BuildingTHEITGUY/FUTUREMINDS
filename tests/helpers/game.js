@@ -9,11 +9,11 @@ export { GENERATORS };
 // The page kids load is index.html + js/main.js (native modules, no build).
 // Unit tests render that document and call the same generator functions,
 // with Math.random pinned so every die roll is reproducible.
-export function loadGame() {
+export function loadGame(storage) {
   const root = process.cwd();
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const dom = new JSDOM(html, { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
-  const game = createGame(dom.window.document);
+  const game = createGame(dom.window.document, storage);
   for (const name of GENERATORS) {
     if (typeof generators[name] !== 'function') {
       throw new Error(`Missing generator ${name}`);
@@ -79,7 +79,7 @@ export function showQuestion(dom, subject, grade, sequence = []) {
       // The game writes innerText. jsdom keeps that separate from textContent;
       // browsers expose both. Read the property the script assigns.
       shownText: document.getElementById('question-text').innerText,
-      shownOptions: [...document.querySelectorAll('#options-container button')].map((button) => button.innerText),
+      shownOptions: [...document.querySelectorAll('#options-container button')].map((button) => button.dataset.choice),
     };
   });
 }
