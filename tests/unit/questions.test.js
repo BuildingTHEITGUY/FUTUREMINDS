@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { cast } from '../../js/cast.js';
 import { poolFor } from '../../js/questions/index.js';
 import { GENERATORS, combinations, generate, loadGame, showQuestion } from '../helpers/game.js';
 
@@ -83,13 +84,16 @@ describe('script load', () => {
 });
 
 describe('numeracy grade 1', () => {
-  it('answers how many burgers are left, for all 40 rolls', () => {
-    for (const sequence of combinations([4, 5, 2])) {
+  it('answers how many stickers are left, for every mentor and share', () => {
+    for (const sequence of combinations([cast.length, 5, 2])) {
       const question = generate(dom, 'generateNumGrade1', sequence);
-      const match = question.text.match(/^(\w+) has (\d+) burgers\. He gives you (\d+)\. How many are left\?$/);
+      const match = question.text.match(/^([A-Za-z]+) has (\d+) stickers\. (She|He) shares (\d+) with a friend\. How many are left\?$/);
       expect(match, question.text).not.toBeNull();
+      const person = cast.find((item) => item.name === match[1]);
+      expect(person, question.text).toBeTruthy();
+      expect(match[3]).toBe(person.pronouns.subject);
       const start = Number(match[2]);
-      const given = Number(match[3]);
+      const given = Number(match[4]);
       const answer = start - given;
       expect(start).toBeGreaterThanOrEqual(3);
       expect(start).toBeLessThanOrEqual(7);
@@ -189,20 +193,20 @@ describe('numeracy grade 3', () => {
 });
 
 describe('numeracy grade 4', () => {
-  it('counts the remaining hand signs, for all 12 rolls', () => {
+  it('counts how many more friends are needed, for all 12 rolls', () => {
     for (const sequence of combinations([3, 4])) {
       const question = generate(dom, 'generateNumGrade4', sequence);
       const match = question.text.match(
-        /^Naruto needs (\d+) shadow clones\. He has (\d+)\. Each hand sign makes (\d+)\. How many more hand signs\?$/,
+        /^The welcome team needs (\d+) cards\. They have made (\d+)\. Each friend makes (\d+) cards\. How many more friends are needed\?$/,
       );
       expect(match, question.text).not.toBeNull();
       const total = Number(match[1]);
       const alreadyHas = Number(match[2]);
-      const perSign = Number(match[3]);
+      const perFriend = Number(match[3]);
       expect(alreadyHas).toBeGreaterThanOrEqual(2);
       expect(alreadyHas).toBeLessThanOrEqual(4);
-      expect(perSign).toBe(2);
-      const answer = (total - alreadyHas) / perSign;
+      expect(perFriend).toBe(2);
+      const answer = (total - alreadyHas) / perFriend;
       expect(Number.isInteger(answer)).toBe(true);
       expect(answer).toBeGreaterThanOrEqual(3);
       expect(answer).toBeLessThanOrEqual(6);
@@ -217,7 +221,7 @@ describe('numeracy grade 5', () => {
   it('keys the PEMDAS total and not the left-to-right total, for all 60 rolls', () => {
     for (const sequence of combinations([5, 4, 3])) {
       const question = generate(dom, 'generateNumGrade5', sequence);
-      const match = question.text.match(/^Defeat the boss using PEMDAS: (\d+) \+ (\d+) x (\d+) = \?$/);
+      const match = question.text.match(/^Use PEMDAS: (\d+) \+ (\d+) x (\d+) = \?$/);
       expect(match, question.text).not.toBeNull();
       const a = Number(match[1]);
       const b = Number(match[2]);
