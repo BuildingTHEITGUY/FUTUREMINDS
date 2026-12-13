@@ -26,11 +26,11 @@ describe('explain and retry', () => {
     expect(live.textContent).toContain('Hint:');
     expect(live.textContent).toContain(question.hint);
     expect(document.querySelector('.btn-option.correct')).toBeNull();
-    expect(document.querySelector('.btn-option.wrong .option-status').textContent).toBe('Not this one');
+    expect(document.querySelector('.btn-option.wrong .option-status').textContent).toBe('✗ Not this one');
     expect(document.querySelectorAll('.btn-option:not([disabled])')).toHaveLength(3);
     expect(document.getElementById('btn-next').classList.contains('hidden')).toBe(true);
     expect(document.getElementById('score-display').innerText).toBe('Score: 0');
-    expect(document.getElementById('streak-display').innerText).toBe('🔥 Streak: 0');
+    expect(document.getElementById('streak-display').textContent).toBe('🔥 Streak: 0');
     expect(document.getElementById('question-text').innerText).toBe(question.text);
   });
 
@@ -44,10 +44,10 @@ describe('explain and retry', () => {
     buttonFor(document, wrongChoices(question)[0]).click();
     buttonFor(document, question.correct).click();
 
-    expect(document.querySelector('.btn-option.correct .option-status').textContent).toBe('Correct');
+    expect(document.querySelector('.btn-option.correct .option-status').textContent).toBe('✓ Correct');
     expect(document.getElementById('feedback').textContent).toContain('Correct');
     expect(document.getElementById('score-display').innerText).toBe('Score: 5');
-    expect(document.getElementById('streak-display').innerText).toBe('🔥 Streak: 0');
+    expect(document.getElementById('streak-display').textContent).toBe('🔥 Streak: 0');
     expect(document.getElementById('mentor-speech').innerText).toBe('Yes! You worked it out.');
   });
 
@@ -65,14 +65,14 @@ describe('explain and retry', () => {
     const feedback = document.getElementById('feedback').textContent;
     expect(feedback).toContain(`The answer is ${question.correct}`);
     expect(feedback).toContain(question.explanation);
-    expect(document.querySelector('.btn-option.correct .option-status').textContent).toBe('Answer');
-    expect(document.querySelector('.btn-option.wrong .option-status').textContent).toBe('Not this one');
+    expect(document.querySelector('.btn-option.correct .option-status').textContent).toBe('✓ Answer');
+    expect(document.querySelector('.btn-option.wrong .option-status').textContent).toBe('✗ Not this one');
     expect(document.querySelectorAll('.btn-option:not([disabled])')).toHaveLength(0);
     const next = document.getElementById('btn-next');
     expect(next.classList.contains('hidden')).toBe(false);
     expect(document.getElementById('question-text').innerText).toBe(question.text);
     expect(document.getElementById('score-display').innerText).toBe('Score: 0');
-    expect(document.getElementById('streak-display').innerText).toBe('🔥 Streak: 0');
+    expect(document.getElementById('streak-display').textContent).toBe('🔥 Streak: 0');
 
     next.click();
     expect(document.getElementById('question-text').innerText).not.toBe(question.text);

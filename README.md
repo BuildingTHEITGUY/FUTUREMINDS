@@ -60,7 +60,18 @@ Every question has four different choices and one keyed answer. The other three 
 
 ### Accessibility
 
-The axe scan prints its findings and saves them under `a11y-report/`. Existing violations do not fail `npm test` or CI. When they are fixed, turn the scan into a gate:
+The page is built for WCAG 2.2 Level A and AA, including children who use a keyboard, a screen reader, or who need stronger contrast and less motion:
+
+- A 3px gold focus ring stays visible on every keyboard stop, including the question and the reward dialog.
+- Text and controls use solid colours that pass AA contrast. Right and wrong show ✓ or ✗ plus words, not colour alone.
+- A new question is focused so it is announced. Hints and explanations stay in the polite live region, including the retry.
+- The reward moment is a dialog: focus moves in, Tab stays inside, and Escape or Next Level returns focus to the next question.
+- Keys 1 to 4 answer the current question. Buttons are at least 44px.
+- The page language is English, with a skip link, landmarks, and one heading per screen.
+- Outfit is self-hosted under the SIL Open Font License (`fonts/`). Nothing asks a third party for a font.
+- `prefers-reduced-motion` turns off the wrong-answer shake and other motion.
+
+The axe scan prints its findings and saves them under `a11y-report/`. GitHub Actions sets `A11Y_ENFORCE=1`, so a WCAG violation fails the build. Run the same gate locally with:
 
 ```bash
 A11Y_ENFORCE=1 npm run test:e2e

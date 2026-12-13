@@ -1,6 +1,5 @@
-# Unit tests, the browser smoke test, and the WCAG scan.
-# Accessibility violations are uploaded as an artifact and do not fail the job.
-# Set A11Y_ENFORCE=1 on the test step once those violations are fixed.
+# Unit tests, the browser smoke test, and the WCAG 2.2 AA scan.
+# A11Y_ENFORCE=1 makes axe violations fail the job. Incomplete checks are reported.
 
 name: CI
 
@@ -35,6 +34,8 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run tests
+        env:
+          A11Y_ENFORCE: "1"
         run: npm test
 
       - name: Upload test reports
