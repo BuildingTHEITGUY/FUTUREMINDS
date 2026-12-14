@@ -4,9 +4,14 @@
 // credit for that skill in that session. A second try, or a revealed
 // answer, does not add a credit and does not wipe earlier credits.
 //
-// A skill is mastered after 3 first-try credits from 3 sessions on at
-// least 2 different days. Two credits (nearly mastered) are enough to
-// unlock the next skill, so a child is not stuck waiting for the third day.
+// A hint on that first try still earns credit. A nudge keeps three quarters
+// of it. A strategy or a near-complete step keeps half. The credit is never
+// blocked, and a miss does not wipe it.
+//
+// A skill is mastered after credits that add up to 3, from sessions on at
+// least 2 different days. An unhinted first try counts as 1. Two full
+// credits (nearly mastered) are enough to unlock the next skill, so a child
+// is not stuck waiting for the third day.
 //
 // Reviews use expanding gaps: 1, 3, 7, 14, 30, then 60 days. A first-try
 // review moves to the next gap. A second-try review keeps the same gap. A
@@ -75,7 +80,11 @@ function cleanRecord(value) {
             if (!credit || typeof credit.session !== "string" || !DAY.test(credit.day)) continue;
             if (seen.has(credit.session)) continue;
             seen.add(credit.session);
-            credits.push({ session: credit.session, day: credit.day });
+            const entry = { session: credit.session, day: credit.day };
+            if (typeof credit.weight === "number" && credit.weight > 0 && credit.weight < 1) {
+                entry.weight = credit.weight <= 0.625 ? 0.5 : 0.75;
+            }
+            credits.push(entry);
         }
     }
     const intervalDays = REVIEW_INTERVALS.includes(value.intervalDays) ? value.intervalDays : REVIEW_INTERVALS[0];
@@ -91,16 +100,35 @@ export function sessionCount(record) {
     return record?.credits?.length ?? 0;
 }
 
+// A hint trims the credit and never removes it. Weights stay on eighths so
+// the totals do not drift.
+export function hintCreditWeight(level) {
+    const step = Number(level) || 0;
+    if (step >= 2) return 0.5;
+    if (step === 1) return 0.75;
+    return 1;
+}
+
+export function creditWeight(credit) {
+    const weight = credit?.weight;
+    if (typeof weight === "number" && weight > 0 && weight <= 1) return weight;
+    return 1;
+}
+
+export function creditTotal(record) {
+    return (record?.credits ?? []).reduce((sum, credit) => sum + creditWeight(credit), 0);
+}
+
 export function dayCount(record) {
     return new Set((record?.credits ?? []).map((credit) => credit.day)).size;
 }
 
 export function isMastered(record) {
-    return sessionCount(record) >= MASTERY_SESSIONS && dayCount(record) >= MASTERY_DAYS;
+    return creditTotal(record) >= MASTERY_SESSIONS && dayCount(record) >= MASTERY_DAYS;
 }
 
 export function isNearly(record) {
-    return sessionCount(record) >= NEARLY_SESSIONS || isMastered(record);
+    return creditTotal(record) >= NEARLY_SESSIONS || isMastered(record);
 }
 
 export function isUnlocked(skill, progress) {
@@ -149,7 +177,10 @@ export function progressPhrase(record) {
     if (sessions === 0) return "No first-try credit yet. A careful first answer starts it.";
     const tries = sessions === 1 ? "1 first try" : `${sessions} first tries`;
     const dayWord = days === 1 ? "1 day" : `${days} days`;
-    return `${tries} on ${dayWord}. Mastery needs 3 first tries on at least 2 days.`;
+    const base = `${tries} on ${dayWord}. Mastery needs 3 first tries on at least 2 days.`;
+    const hinted = (record?.credits ?? []).some((credit) => creditWeight(credit) < 1);
+    if (!hinted) return base;
+    return `${base} A hint still counts. A try without a hint counts a little more.`;
 }
 
 export function masteryCheer(skill) {
@@ -167,7 +198,10 @@ export function recordAnswer(progress, event) {
     const record = ensure(progress, event.skillId);
     const wasMastered = isMastered(record);
     if (event.firstTry && !record.credits.some((credit) => credit.session === event.sessionId)) {
-        record.credits.push({ session: event.sessionId, day: event.today });
+        const entry = { session: event.sessionId, day: event.today };
+        const weight = hintCreditWeight(event.hintLevel);
+        if (weight < 1) entry.weight = weight;
+        record.credits.push(entry);
     }
     if (!wasMastered && isMastered(record)) {
         record.masteredOn = event.today;

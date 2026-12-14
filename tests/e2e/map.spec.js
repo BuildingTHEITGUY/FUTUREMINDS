@@ -34,6 +34,11 @@ test('the skill map shows every year and starts an open skill', async ({ page })
   await takeAway.click();
   await expect(page.locator('#game-screen')).toBeVisible();
   await expect(page.locator('#skill-label')).toContainText('Skill:');
+  await expect(page.locator('#worked-kicker')).toContainText('Worked example');
+  for (let guard = 0; guard < 6; guard += 1) {
+    if (await page.locator('#options-container .btn-option').count() === 4) break;
+    await page.locator('#btn-next').click();
+  }
   await expect(page.locator('#options-container .btn-option')).toHaveCount(4);
   await answerCorrectly(page);
   await expect(page.locator('#score-display')).toHaveText('Score: 10');

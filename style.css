@@ -93,6 +93,7 @@ h1:focus,
 h2:focus,
 h3:focus,
 #question-text:focus,
+.worked-step:focus,
 #mission-question:focus,
 #placement-question:focus,
 #placement-choose-title:focus,
@@ -1065,6 +1066,7 @@ body.mission-open {
     h2:focus,
     h3:focus,
     #question-text:focus,
+    .worked-step:focus,
     #mission-question:focus,
     #meme-text:focus,
     #placement-question:focus,
@@ -1094,6 +1096,140 @@ body.mission-open {
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
+}
+
+.worked-panel {
+    width: 100%;
+    margin-top: 14px;
+    text-align: left;
+}
+
+.worked-kicker {
+    color: var(--gold);
+    font-weight: 800;
+    font-size: 1.05rem;
+    margin-bottom: 10px;
+}
+
+.worked-steps {
+    list-style: none;
+    padding-left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.worked-steps:empty {
+    display: none;
+}
+
+.worked-step {
+    background: #241c55;
+    border: 3px solid var(--cyan);
+    border-radius: 12px;
+    padding: 10px 12px;
+    line-height: 1.4;
+}
+
+.worked-step-label {
+    display: block;
+    font-weight: 800;
+    color: var(--gold);
+    margin-bottom: 4px;
+}
+
+.fade-fills {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.fade-fill {
+    background: #241c55;
+    border: 3px solid var(--gold);
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.fade-prompt {
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.fade-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#options-container[data-locked="true"] .btn-option {
+    border-style: dashed;
+}
+
+.btn-fade {
+    text-align: left;
+}
+
+.btn-fade:disabled {
+    opacity: 1;
+}
+
+.hint-offer:empty {
+    height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+}
+
+.hint-offer:not(:empty) {
+    margin-top: 14px;
+    color: var(--gold);
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: left;
+}
+
+.btn-hint {
+    margin-top: 14px;
+    align-self: flex-start;
+}
+
+.btn-hint:disabled {
+    opacity: 1;
+}
+
+.btn-hint.offered {
+    border-color: var(--gold);
+}
+
+.hint-ladder {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+    text-align: left;
+}
+
+.hint-ladder:empty {
+    display: none;
+}
+
+.hint-rung {
+    background: #1b1638;
+    border: 3px solid var(--gold);
+    border-radius: 12px;
+    padding: 12px 14px;
+    line-height: 1.4;
+}
+
+.hint-rung-label {
+    display: block;
+    font-weight: 800;
+    color: var(--gold);
+    margin-bottom: 4px;
 }
 
 .hands-on-host {

@@ -212,9 +212,18 @@
                 <div class="question-container">
                     <h2 id="question-text" tabindex="-1" aria-describedby="answer-help">Loading question...</h2>
                     <p id="answer-help" class="answer-help">Press 1, 2, 3, or 4, or tap an answer.</p>
+                    <div id="worked-panel" class="worked-panel hidden">
+                        <p id="worked-kicker" class="worked-kicker"></p>
+                        <ol id="worked-steps" class="worked-steps" aria-label="Solution steps"></ol>
+                        <div id="fade-fills" class="fade-fills"></div>
+                    </div>
+                    <div id="scaffold-live" class="sr-only" role="status" aria-live="polite"></div>
                     <div id="options-container" class="options-grid" role="group" aria-labelledby="question-text">
                         <!-- Buttons injected via JS -->
                     </div>
+                    <p id="hint-offer" class="hint-offer" role="status" aria-live="polite"></p>
+                    <button id="btn-hint" class="btn-small btn-hint hidden" type="button">I need a hint</button>
+                    <div id="hint-ladder" class="hint-ladder" aria-live="polite" aria-relevant="additions"></div>
                     <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
                     <button id="btn-next" class="btn-large hidden" type="button" disabled>Next</button>
                 </div>
