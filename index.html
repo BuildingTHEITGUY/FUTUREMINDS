@@ -35,6 +35,8 @@
                 <p class="dedication">
                     Dedicated with boundless love to my sons, Aseem &amp; Aakif. <br> — Dad ❤️
                 </p>
+                <p class="family-entry"><a href="#family-screen" id="link-family">For grown-ups</a></p>
+                <p id="family-flash" class="family-flash hidden" role="status"></p>
             </section>
 
             <section id="start-screen" class="screen hidden" aria-labelledby="subject-title">
@@ -281,6 +283,30 @@
                     <button id="btn-next" class="btn-large hidden" type="button" disabled>Next</button>
                 </div>
             </section>
+            <section id="family-screen" class="screen hidden" aria-labelledby="family-title">
+                <h1 id="family-title" class="family-noprint" tabindex="-1">For grown-ups</h1>
+                <p id="family-boundary" class="family-lead family-noprint">This page is not a security lock. Anyone who answered the multiplication question can read it. Everything here stays in this browser, and nothing is sent to a server. The notes below talk about effort and strategy. They do not give a grade, and they do not compare with anyone else.</p>
+                <p id="family-status" class="feedback family-noprint" role="status" aria-live="polite"></p>
+                <div class="family-toolbar family-noprint">
+                    <button id="btn-family-back" class="btn-small" type="button">Back</button>
+                    <button id="btn-family-print" class="btn-large" type="button">Print or save as PDF</button>
+                </div>
+                <div id="family-body"></div>
+                <section id="family-data" class="family-card family-noprint" aria-labelledby="family-data-title">
+                    <h2 id="family-data-title">Saved on this device</h2>
+                    <p id="family-privacy">Future Minds stores practice in this browser only. That includes skills and spaced reviews, the starting year, where hints were used, Leader Missions and the choices made, rewards, the look, the order of questions, and a count of sessions per day. There is no name, no account, and no analytics. Nothing is sent to a server. Export copies this same information into a file you keep. Import reads a file you choose and combines it without taking mastery away. Erase removes it from this browser only.</p>
+                    <div class="family-actions">
+                        <button id="btn-family-export" class="btn-large" type="button">Export a copy</button>
+                        <div class="family-import">
+                            <label for="family-import">Import a saved file</label>
+                            <input id="family-import" type="file" accept="application/json,.json">
+                            <p id="family-import-hint">Choose a file first. Combining keeps mastery already on this device.</p>
+                            <button id="btn-family-import" class="btn-large" type="button" disabled aria-describedby="family-import-hint">Combine with this device</button>
+                        </div>
+                        <button id="btn-family-reset" class="btn-small" type="button">Erase everything on this device</button>
+                    </div>
+                </section>
+            </section>
         </main>
     </div>
 
@@ -312,6 +338,29 @@
                 <div id="adult-years" class="year-choices hidden" role="group" aria-labelledby="adult-pick-lead"></div>
             </div>
             <button id="btn-adult-cancel" class="btn-small" type="button">Cancel</button>
+        </div>
+    </div>
+
+    <div id="family-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="family-gate-title" aria-describedby="family-gate-note">
+        <div class="meme-content adult-panel">
+            <h2 id="family-gate-title" tabindex="-1">For grown-ups</h2>
+            <p id="family-gate-note">This is not a security lock. It is the same kind of multiplication question used to set a starting year, so a child is less likely to open this page by accident. Anyone who can answer it can continue. Nothing is checked online.</p>
+            <form id="family-form">
+                <label id="family-gate-lead" for="family-answer">What is 12 × 8?</label>
+                <input id="family-answer" name="family-answer" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false">
+                <p id="family-gate-feedback" class="feedback" role="status" aria-live="polite"></p>
+                <button class="btn-large" type="submit">Continue</button>
+            </form>
+            <button id="btn-family-cancel" class="btn-small" type="button">Cancel</button>
+        </div>
+    </div>
+
+    <div id="family-reset" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="family-reset-title" aria-describedby="family-reset-text">
+        <div class="meme-content adult-panel">
+            <h2 id="family-reset-title" tabindex="-1">Erase everything on this device?</h2>
+            <p id="family-reset-text">This removes practice, the starting year, hints, missions and choices, rewards, the look, question order, and session counts from this browser. It cannot be undone. Export a copy first if you want to keep it. Nothing is sent anywhere, because it was never sent.</p>
+            <button id="btn-family-reset-cancel" class="btn-large" type="button">Keep everything</button>
+            <button id="btn-family-reset-confirm" class="btn-small" type="button">Erase everything on this device</button>
         </div>
     </div>
 

@@ -175,10 +175,32 @@ describe('mission engine', () => {
     expect(again.awarded).toBe(false);
     expect(record.badges.honesty).toEqual({ on: TODAY, missionId: 'hana-truth' });
     expect(record.completed['hana-truth']).toEqual({ on: TODAY });
+    expect(record.completed['hana-truth'].choices).toBeUndefined();
     const views = badgeViews(record);
     expect(views).toHaveLength(7);
     expect(views.find((view) => view.id === 'honesty')).toMatchObject({ earned: true, state: 'Earned' });
     expect(views.find((view) => view.id === 'kindness')).toMatchObject({ earned: false, state: 'Still growing' });
+  });
+
+  it('remembers a mission choice without marking it right or wrong', () => {
+    const mission = missionById('noor-notice');
+    const step = mission.steps.find((item) => item.type === 'reflect');
+    const run = beginRun(mission);
+    run.index = mission.steps.indexOf(step);
+    submitChoice(run, step, 'friend');
+    const record = emptyMissions();
+    completeMission(record, mission, TODAY, run.choices);
+    expect(record.completed['noor-notice'].choices).toEqual([{ step: run.index, choiceId: 'friend' }]);
+    expect(normalizeMissions(record).completed['noor-notice'].choices).toEqual([{ step: run.index, choiceId: 'friend' }]);
+    const again = completeMission(record, mission, LATER, [{ step: run.index, choiceId: 'look' }]);
+    expect(again.awarded).toBe(false);
+    expect(record.completed['noor-notice'].on).toBe(TODAY);
+    expect(record.completed['noor-notice'].choices).toEqual([{ step: run.index, choiceId: 'look' }]);
+    expect(normalizeMissions({
+      version: 1,
+      completed: { 'noor-notice': { on: TODAY, choices: [{ step: 0, choiceId: 'look' }, { step: 99, choiceId: 'nope' }] } },
+      badges: {},
+    }).completed['noor-notice']).toEqual({ on: TODAY });
   });
 
   it('can finish every mission and credit only first-try question answers', () => {

@@ -53,6 +53,7 @@ test('a child finishes a mission by keyboard and sees a character badge', async 
   }));
   expect(saved.missions.version).toBe(1);
   expect(saved.missions.badges.curiosity.missionId).toBe('noor-notice');
+  expect(saved.missions.completed['noor-notice'].choices).toEqual([{ step: 3, choiceId: 'look' }]);
   expect(saved.progress.version).toBe(1);
   expect(saved.progress.skills['lit-y1-noun'].credits[0].session).toBe('keep-me');
   expect(saved.progress.skills['num-y1-take-away'].credits.length).toBeGreaterThan(0);

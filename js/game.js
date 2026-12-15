@@ -40,6 +40,8 @@ import {
 import { renderRewards } from "./rewards-view.js";
 import { createScheduler, dueSkills } from "./schedule.js";
 import { migrateStoredBags, poolForSkill, skillById, skillForQuestion, skills } from "./skills.js";
+import { hideFamilyScreen, mountFamily } from "./family-view.js";
+import { noteVisit } from "./visits.js";
 import { mountWorld } from "./world-view.js";
 
 // Each subject and grade has a shuffle bag saved on the device. A question
@@ -86,6 +88,7 @@ function subjectName(subject) {
 export function createGame(doc, storage) {
     const state = createState();
     const store = storageFor(doc, storage);
+    noteVisit(store, todayIso());
     const progress = loadProgress(store);
     if (!progress.bagMigrated) {
         migrateStoredBags(store);
@@ -637,6 +640,7 @@ export function createGame(doc, storage) {
     function startGame() {
         hidePlacementScreens();
         hideStudio();
+        hideFamilyScreen(doc);
         state.score = 0;
         state.streak = 0;
         state.attempt = 0;
@@ -739,6 +743,7 @@ export function createGame(doc, storage) {
     function openStudio(which, from) {
         studioReturn = from;
         hidePlacementScreens();
+        hideFamilyScreen(doc);
         subjectScreen.classList.add("hidden");
         startScreen.classList.add("hidden");
         gameScreen.classList.add("hidden");
@@ -1015,6 +1020,7 @@ export function createGame(doc, storage) {
     function openMap(returnTo, extras = {}) {
         hidePlacementScreens();
         hideStudio();
+        hideFamilyScreen(doc);
         mapReturn = returnTo;
         if (extras.subject === "literacy" || extras.subject === "numeracy") mapSubject = extras.subject;
         else if (returnTo === "grades" && (state.subject === "literacy" || state.subject === "numeracy")) {
@@ -1163,6 +1169,7 @@ export function createGame(doc, storage) {
 
     doc.addEventListener("keydown", onKeyDown);
     mountMissions(doc, { progress, store, sessionId, bag });
+    mountFamily(doc, { storage: store });
     mountPlacement(doc, {
         store,
         progress,

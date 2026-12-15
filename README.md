@@ -43,6 +43,18 @@ The result says where the adventure starts and marks those skills on the map as 
 
 The latest start for each subject is also kept on the progress record as `placementYears`, so the map does not open much later years until the child has a real first try at the placed year. The warm-up itself is stored under `futureminds.placement.v1`. Older `futureminds.progress.v1` saves still load. A grown-up can set a year from "Grown-ups: set a starting year" after answering 12 × 8. The grade buttons still start a round.
 
+## For grown-ups
+
+Home has a small "For grown-ups" link. It asks the same 12 × 8 question as the starting-year check. That question is not a security lock. Anyone who can answer it can open the page. Say so on the page.
+
+The page reads what this browser already stored. It does not add an account, a server, or analytics. A session count goes up by one each time the page loads, kept per day under `futureminds.visits.v1`. Nothing else is timed.
+
+The notes are strengths first. They say what is going well, name up to three skills to practise next (a review that is due comes before a skill that leans on hints), and offer two or three conversation starters from the Leader Missions. Those starters follow the Jubilee Centre virtues and CASEL's social and emotional skills. The wording praises effort and strategy. It does not give a grade, and it does not compare a child with anyone else. Mission choices are shown as the child made them. There is no single right answer.
+
+A last-7-days card can be printed, or saved as a PDF from the browser's print dialog. The bars have a table with the same numbers.
+
+Export copies every `futureminds.` key into a JSON file on the device. Import reads a file you choose, checks it, and combines it. Mastery does not go backwards: credits are kept, a lighter hint weight does not replace a fuller one, and a badge or a reward already earned is not removed. Erase asks for a clear confirmation, then removes the Future Minds keys from this browser only.
+
 ## Cast
 
 The mentors are original characters for children about 5 to 13, including classrooms in the UAE and elsewhere. Each one has a name, a short personality, and a leadership value: curiosity, kindness, courage, perseverance, honesty, responsibility, and teamwork. Portraits are original SVG drawn in `js/cast.js`. Add a mentor by adding one object to `cast`. Grade titles run Spark, Helper, Builder, Guide, and Beacon. Celebration lines praise effort and strategy.

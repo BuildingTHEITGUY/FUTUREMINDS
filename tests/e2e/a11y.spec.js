@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { HANDS_ON_TYPES } from '../../js/items/registry.js';
 import { demoSpec } from '../../js/questions/hands-on/pools.js';
-import { finishMissionWithKeyboard, finishPlacementPerfect, openHome, openMission, playUntil, showSkillList, startRound, trackErrors } from './helpers.js';
+import { finishMissionWithKeyboard, finishPlacementPerfect, openHome, openMission, playUntil, seedFamily, showSkillList, startRound, trackErrors } from './helpers.js';
 
 // WCAG 2.2 Level A and AA. Findings are written to a11y-report/violations.json.
 // Definite violations fail the run when A11Y_ENFORCE=1, which CI sets.
@@ -227,6 +227,39 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
     await expect(page.locator('#map-board button[data-recommended="true"]').first()).toBeVisible();
   }));
 
+  await seedFamily(page);
+
+  findings.push(await scan(page, 'family-gate', async () => {
+    await openHome(page);
+    await page.locator('#link-family').click();
+    await expect(page.locator('#family-overlay')).toBeVisible();
+    await expect(page.locator('#family-answer')).toBeFocused();
+  }));
+
+  findings.push(await scan(page, 'family-dashboard', async () => {
+    await openHome(page);
+    await page.locator('#link-family').click();
+    await page.locator('#family-answer').fill('96');
+    await page.locator('#family-form button[type="submit"]').click();
+    await expect(page.locator('#family-title')).toBeFocused();
+    await expect(page.locator('#family-weekly table')).toBeVisible();
+    await expect(page.locator('#btn-family-export')).toBeVisible();
+    await expect(page.locator('#family-import')).toBeVisible();
+  }));
+
+  findings.push(await scan(page, 'family-print', async () => {
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('#family-weekly')).toBeVisible();
+    await expect(page.locator('#family-data')).toBeHidden();
+  }));
+  await page.emulateMedia({ media: 'screen' });
+
+  findings.push(await scan(page, 'family-reset', async () => {
+    await page.locator('#btn-family-reset').click();
+    await expect(page.locator('#family-reset')).toBeVisible();
+    await expect(page.locator('#btn-family-reset-cancel')).toBeFocused();
+  }));
+
   const report = {
     standard: 'WCAG 2.2 Level A and AA',
     axeTags: WCAG_22_AA,
@@ -256,7 +289,7 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
   });
 
   assertNoErrors();
-  expect(report.screens).toHaveLength(25 + HANDS_ON_TYPES.length);
+  expect(report.screens).toHaveLength(29 + HANDS_ON_TYPES.length);
   if (ENFORCE) {
     expect(report.violations, 'WCAG 2.2 AA violations').toEqual([]);
   }
