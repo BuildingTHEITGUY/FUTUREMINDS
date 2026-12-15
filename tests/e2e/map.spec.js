@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { answerCorrectly, openHome, trackErrors } from './helpers.js';
+import { answerCorrectly, openHome, showSkillList, trackErrors } from './helpers.js';
 
 test.beforeEach(async ({ page }) => {
   page.setDefaultTimeout(10000);
@@ -10,6 +10,8 @@ test('the skill map shows every year and starts an open skill', async ({ page })
   await openHome(page);
   await page.locator('#btn-map').click();
   await expect(page.locator('#map-screen')).toBeVisible();
+  await expect(page.locator('.region-pin').first()).toBeVisible();
+  await showSkillList(page);
   await expect(page.getByRole('heading', { level: 1, name: 'Skill map' })).toBeVisible();
   await expect(page.locator('#map-mentor-name')).toHaveText('Noor');
   await expect(page.locator('#map-cast')).toContainText('Priya');
@@ -51,6 +53,7 @@ test('literacy on the map includes later grammar and the grade screen can open i
   await page.locator('#subject-screen button[data-subject="literacy"]').click();
   await page.locator('#btn-map-grades').click();
   await expect(page.locator('#map-screen')).toBeVisible();
+  await showSkillList(page);
   await expect(page.locator('#map-literacy')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#map-board')).toContainText('Naming words');
   await expect(page.locator('#map-board')).toContainText('Active and passive');

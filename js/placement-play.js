@@ -132,11 +132,12 @@ export function mountPlacement(doc, hooks) {
     }
 
     function hideScreens() {
-        for (const id of ["subject-screen", "start-screen", "game-screen", "map-screen", "placement-screen", "placement-result"]) {
+        for (const id of ["subject-screen", "start-screen", "game-screen", "map-screen", "placement-screen", "placement-result", "look-screen", "rewards-screen"]) {
             const screen = doc.getElementById(id);
             if (screen) screen.classList.add("hidden");
         }
         doc.body.classList.remove("map-open");
+        doc.body.classList.remove("studio-open");
     }
 
     function showScreen(id) {

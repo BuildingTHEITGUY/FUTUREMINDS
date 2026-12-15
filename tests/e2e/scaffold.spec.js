@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { answerCorrectly, answerWrong, openHome, startRound, trackErrors } from './helpers.js';
+import { answerCorrectly, answerWrong, openHome, showSkillList, startRound, trackErrors } from './helpers.js';
 
 test.beforeEach(async ({ page }) => {
   page.setDefaultTimeout(10000);
@@ -9,6 +9,7 @@ async function openSkill(page, skillId, subject = 'numeracy') {
   await openHome(page);
   await page.locator('#btn-map').click();
   if (subject === 'literacy') await page.locator('#map-literacy').click();
+  await showSkillList(page);
   const skill = page.locator(`#map-board button[data-skill="${skillId}"]`);
   await skill.scrollIntoViewIfNeeded();
   await skill.click({ position: { x: 24, y: 16 } });

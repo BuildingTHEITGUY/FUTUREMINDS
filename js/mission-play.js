@@ -246,7 +246,10 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
         startScreen.classList.add("hidden");
         gameScreen.classList.add("hidden");
         mapScreen.classList.add("hidden");
+        doc.getElementById("look-screen")?.classList.add("hidden");
+        doc.getElementById("rewards-screen")?.classList.add("hidden");
         doc.body.classList.remove("map-open");
+        doc.body.classList.remove("studio-open");
         play.classList.add("hidden");
         doc.body.classList.remove("mission-open");
         showList();

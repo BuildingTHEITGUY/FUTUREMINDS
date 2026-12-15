@@ -1,3 +1,5 @@
+import { avatarSvg, loadAvatar, saveAvatar } from "./avatar.js";
+import { renderAvatarBuilder } from "./avatar-view.js";
 import { createBag } from "./bag.js";
 import { cast, castIntro, cheers, gradeLabel, portrait, ranks, valueLine } from "./cast.js";
 import { forPlacement } from "./items/registry.js";
@@ -23,8 +25,22 @@ import {
     saveHints,
     writePhase,
 } from "./scaffold.js";
+import {
+    activeDecorations,
+    addActivity,
+    clearPending,
+    deriveEvidence,
+    loadRewards,
+    rewardById,
+    saveRewards,
+    setDecor,
+    syncRewards,
+    unlockedIds,
+} from "./rewards.js";
+import { renderRewards } from "./rewards-view.js";
 import { createScheduler, dueSkills } from "./schedule.js";
 import { migrateStoredBags, poolForSkill, skillById, skillForQuestion, skills } from "./skills.js";
+import { mountWorld } from "./world-view.js";
 
 // Each subject and grade has a shuffle bag saved on the device. A question
 // is not shown again until every other question in that pool has been shown.
@@ -79,6 +95,14 @@ export function createGame(doc, storage) {
     const bag = createBag(store);
     const scheduler = createScheduler();
     const sessionId = createSessionId();
+
+    function rewardSources() {
+        return { progress, hints: loadHints(store), missions: loadMissions(store) };
+    }
+
+    let rewards = syncRewards(loadRewards(store), rewardSources(), todayIso());
+    saveRewards(store, rewards);
+    let avatar = loadAvatar(store, unlockedIds(rewards));
 
     const pageRoot = doc.getElementById("page");
     const subjectScreen = doc.getElementById("subject-screen");
@@ -411,6 +435,8 @@ export function createGame(doc, storage) {
         const hints = loadHints(store);
         writePhase(hints, example.skillId, afterExample(), todayIso());
         saveHints(store, hints);
+        rewards = addActivity(rewards, "example");
+        refreshRewards();
         state.example = null;
         state.mode = "practice";
         state.pendingExample = false;
@@ -479,6 +505,8 @@ export function createGame(doc, storage) {
             const hints = loadHints(store);
             recordHintUse(hints, state.currentSkillId, state.hintLevel);
             saveHints(store, hints);
+            rewards = addActivity(rewards, "kept-trying");
+            refreshRewards();
         }
         mentorSpeech.textContent = "Asking for a hint is a strong move. Use it, then try the step.";
         if (state.hintLevel >= 3) {
@@ -608,6 +636,7 @@ export function createGame(doc, storage) {
 
     function startGame() {
         hidePlacementScreens();
+        hideStudio();
         state.score = 0;
         state.streak = 0;
         state.attempt = 0;
@@ -636,11 +665,119 @@ export function createGame(doc, storage) {
         );
     }
 
+    function paintYou() {
+        for (const node of doc.querySelectorAll("[data-you-avatar]")) {
+            node.innerHTML = avatarSvg(avatar, `${node.id || "you"}-title`);
+        }
+    }
+
+    function refreshRewards() {
+        rewards = syncRewards(rewards, rewardSources(), todayIso());
+        saveRewards(store, rewards);
+        const note = doc.getElementById("grow-note");
+        if (!note) return rewards;
+        const pending = rewards.pending;
+        if (pending.length === 0) {
+            if (note.textContent !== "") note.textContent = "";
+            note.classList.add("hidden");
+            return rewards;
+        }
+        const first = rewardById(pending[0]);
+        const more = pending.length > 1 ? ` ${pending.length - 1} more grew too.` : "";
+        const text = `${first ? first.earnedLine : "Something new grew."}${more} Open What you've grown to see them. They stay yours.`;
+        if (note.textContent !== text) note.textContent = text;
+        note.classList.remove("hidden");
+        return rewards;
+    }
+
+    function hideStudio() {
+        doc.getElementById("look-screen")?.classList.add("hidden");
+        doc.getElementById("rewards-screen")?.classList.add("hidden");
+        doc.body.classList.remove("studio-open");
+    }
+
+    let studioReturn = "home";
+
+    function showLook() {
+        refreshRewards();
+        avatar = loadAvatar(store, unlockedIds(rewards));
+        renderAvatarBuilder(doc, {
+            avatar,
+            rewards,
+            evidence: deriveEvidence(rewardSources()),
+            onChange(next) {
+                avatar = saveAvatar(store, next, unlockedIds(rewards));
+                const form = doc.getElementById("avatar-form");
+                if (form) form.__avatar = avatar;
+                paintYou();
+                const preview = doc.getElementById("avatar-preview");
+                if (preview) preview.innerHTML = avatarSvg(avatar, "avatar-preview-title");
+            },
+        });
+        paintYou();
+    }
+
+    function showRewards() {
+        refreshRewards();
+        renderRewards(doc, {
+            rewards,
+            derived: deriveEvidence(rewardSources()),
+            onDecor(id, on) {
+                rewards = setDecor(rewards, id, on);
+                saveRewards(store, rewards);
+            },
+        });
+        rewards = clearPending(rewards);
+        saveRewards(store, rewards);
+        const note = doc.getElementById("grow-note");
+        if (note) {
+            note.textContent = "";
+            note.classList.add("hidden");
+        }
+    }
+
+    function openStudio(which, from) {
+        studioReturn = from;
+        hidePlacementScreens();
+        subjectScreen.classList.add("hidden");
+        startScreen.classList.add("hidden");
+        gameScreen.classList.add("hidden");
+        mapScreen.classList.add("hidden");
+        doc.body.classList.remove("map-open");
+        const missions = doc.getElementById("missions-screen");
+        const mission = doc.getElementById("mission-screen");
+        if (missions) missions.classList.add("hidden");
+        if (mission) mission.classList.add("hidden");
+        doc.body.classList.remove("missions-open");
+        doc.body.classList.remove("mission-open");
+        hideStudio();
+        doc.body.classList.add("studio-open");
+        const screen = doc.getElementById(which === "look" ? "look-screen" : "rewards-screen");
+        if (which === "look") showLook();
+        else showRewards();
+        screen?.classList.remove("hidden");
+        moveFocus(doc.getElementById(which === "look" ? "look-title" : "rewards-title"));
+    }
+
+    function closeStudio() {
+        hideStudio();
+        if (studioReturn === "map") {
+            mapScreen.classList.remove("hidden");
+            doc.body.classList.add("map-open");
+            paintMap();
+            moveFocus(mapTitle);
+            return;
+        }
+        subjectScreen.classList.remove("hidden");
+        moveFocus(homeTitle);
+    }
+
     function showMentor(person) {
         mentorAvatar.innerHTML = portrait(person);
         mentorName.textContent = person.name;
         mentorValue.textContent = valueLine(person);
         mentorSpeech.textContent = person.speech;
+        paintYou();
     }
 
     function applyRanks() {
@@ -709,9 +846,11 @@ export function createGame(doc, storage) {
 
     function noteOutcome(result, firstTry) {
         const hinted = Boolean(result.correct && firstTry && state.hintLevel > 0);
-        const outcome = state.currentSkillId
+        const skillId = state.currentSkillId;
+        const wasMastered = skillId ? isMastered(progress.skills?.[skillId]) : false;
+        const outcome = skillId
             ? recordAnswer(progress, {
-                skillId: state.currentSkillId,
+                skillId,
                 firstTry: Boolean(result.correct && firstTry),
                 revealed: Boolean(result.reveal),
                 hintLevel: hinted ? state.hintLevel : 0,
@@ -720,6 +859,12 @@ export function createGame(doc, storage) {
             })
             : null;
         if (outcome) saveProgress(store, progress);
+        if (skillId && wasMastered && (result.correct || result.reveal)) {
+            rewards = addActivity(rewards, "review");
+            refreshRewards();
+        } else if (outcome?.newlyMastered) {
+            refreshRewards();
+        }
         const cheer = outcome?.newlyMastered ? masteryCheer(skillById(state.currentSkillId)) : "";
         const speech = hinted ? "You used a hint and worked it out. That still counts." : result.speech;
         mentorSpeech.innerText = cheer || speech;
@@ -807,6 +952,29 @@ export function createGame(doc, storage) {
 
     let mapSubject = "numeracy";
     let mapReturn = "home";
+    let mapView = "world";
+
+    function prefersReduce() {
+        try {
+            return Boolean(doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+        } catch {
+            return false;
+        }
+    }
+
+    const world = mountWorld(doc, {
+        onView(next) {
+            mapView = next;
+            paintMap();
+        },
+    });
+
+    function chooseSkill(skill) {
+        state.subject = skill.subject;
+        state.grade = skill.year;
+        state.focusSkillId = skill.id;
+        startGame();
+    }
 
     function paintMap() {
         for (const button of doc.querySelectorAll("[data-map-subject]")) {
@@ -828,28 +996,38 @@ export function createGame(doc, storage) {
             progress,
             today: todayIso(),
             recommendedIds: recommended,
-            onChoose(skill) {
-                state.subject = skill.subject;
-                state.grade = skill.year;
-                state.focusSkillId = skill.id;
-                startGame();
-            },
+            onChoose: chooseSkill,
         });
+        refreshRewards();
+        world.paint({
+            subject: mapSubject,
+            progress,
+            today: todayIso(),
+            recommendedIds: recommended,
+            avatar,
+            decorations: activeDecorations(rewards),
+            view: mapView,
+            onChoose: chooseSkill,
+        });
+        paintYou();
     }
 
     function openMap(returnTo, extras = {}) {
         hidePlacementScreens();
+        hideStudio();
         mapReturn = returnTo;
         if (extras.subject === "literacy" || extras.subject === "numeracy") mapSubject = extras.subject;
         else if (returnTo === "grades" && (state.subject === "literacy" || state.subject === "numeracy")) {
             mapSubject = state.subject;
         }
+        if (extras.view === "list" || extras.view === "world") mapView = extras.view;
+        if (extras.year) mapView = "list";
         subjectScreen.classList.add("hidden");
         startScreen.classList.add("hidden");
         gameScreen.classList.add("hidden");
+        paintMap();
         mapScreen.classList.remove("hidden");
         doc.body.classList.add("map-open");
-        paintMap();
         const yearHeading = extras.year ? doc.getElementById(`map-year-${mapSubject}-${extras.year}`) : null;
         if (yearHeading) {
             const reduce = doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -897,8 +1075,14 @@ export function createGame(doc, storage) {
         });
     });
 
-    doc.getElementById("btn-map").addEventListener("click", () => openMap("home"));
-    doc.getElementById("btn-map-grades").addEventListener("click", () => openMap("grades"));
+    doc.getElementById("btn-map").addEventListener("click", () => openMap("home", { view: prefersReduce() ? "list" : "world" }));
+    doc.getElementById("btn-map-grades").addEventListener("click", () => openMap("grades", { view: prefersReduce() ? "list" : "world" }));
+    doc.getElementById("btn-look")?.addEventListener("click", () => openStudio("look", "home"));
+    doc.getElementById("btn-rewards")?.addEventListener("click", () => openStudio("rewards", "home"));
+    doc.getElementById("btn-look-map")?.addEventListener("click", () => openStudio("look", "map"));
+    doc.getElementById("btn-rewards-map")?.addEventListener("click", () => openStudio("rewards", "map"));
+    doc.getElementById("btn-look-back")?.addEventListener("click", () => closeStudio());
+    doc.getElementById("btn-rewards-back")?.addEventListener("click", () => closeStudio());
     doc.getElementById("btn-map-back").addEventListener("click", () => closeMap());
     doc.querySelectorAll("[data-map-subject]").forEach((button) => {
         button.addEventListener("click", () => {
@@ -953,6 +1137,7 @@ export function createGame(doc, storage) {
         if (mission) mission.classList.add("hidden");
         doc.body.classList.remove("missions-open");
         doc.body.classList.remove("mission-open");
+        hideStudio();
         gameScreen.classList.remove("hidden");
     }
 

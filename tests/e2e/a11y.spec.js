@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { HANDS_ON_TYPES } from '../../js/items/registry.js';
 import { demoSpec } from '../../js/questions/hands-on/pools.js';
-import { finishMissionWithKeyboard, finishPlacementPerfect, openHome, openMission, playUntil, startRound, trackErrors } from './helpers.js';
+import { finishMissionWithKeyboard, finishPlacementPerfect, openHome, openMission, playUntil, showSkillList, startRound, trackErrors } from './helpers.js';
 
 // WCAG 2.2 Level A and AA. Findings are written to a11y-report/violations.json.
 // Definite violations fail the run when A11Y_ENFORCE=1, which CI sets.
@@ -59,12 +59,44 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
     await expect(page.locator('#btn-next')).toBeVisible();
   }));
 
+  findings.push(await scan(page, 'adventure-map', async () => {
+    await openHome(page);
+    await page.locator('#btn-map').click();
+    await expect(page.locator('#view-world')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.region-pin').first()).toBeVisible();
+    await expect(page.locator('.world-sky line').first()).toBeVisible();
+  }));
+
+  findings.push(await scan(page, 'region-panel', async () => {
+    await openHome(page);
+    await page.locator('#btn-map').click();
+    await page.locator('.region-pin[data-region="numeracy-number-y1"]').click();
+    await expect(page.locator('#region-panel-title')).toBeFocused();
+    await expect(page.locator('#region-skills button').first()).toBeVisible();
+  }));
+
   findings.push(await scan(page, 'skill-map', async () => {
     await openHome(page);
     await page.locator('#btn-map').click();
+    await showSkillList(page);
     await expect(page.locator('#map-screen')).toBeVisible();
     await expect(page.locator('#map-board button[data-status="learning"]').first()).toBeVisible();
     await expect(page.locator('#map-board button[data-status="locked"]').first()).toBeVisible();
+  }));
+
+  findings.push(await scan(page, 'avatar-builder', async () => {
+    await openHome(page);
+    await page.locator('#btn-look').click();
+    await expect(page.locator('#look-title')).toBeFocused();
+    await expect(page.locator('input[name="mobility"]')).toHaveCount(5);
+    await expect(page.locator('input[name="cover"][value="hijab"]')).toBeVisible();
+  }));
+
+  findings.push(await scan(page, 'rewards', async () => {
+    await openHome(page);
+    await page.locator('#btn-rewards').click();
+    await expect(page.locator('#rewards-title')).toBeFocused();
+    await expect(page.locator('#reward-growing')).toContainText('Still growing');
   }));
 
   findings.push(await scan(page, 'missions-list', async () => {
@@ -103,6 +135,7 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
   findings.push(await scan(page, 'worked-example', async () => {
     await openHome(page);
     await page.locator('#btn-map').click();
+    await showSkillList(page);
     await page.locator('#map-board button[data-skill="num-y1-take-away"]').click();
     await expect(page.locator('#game-screen')).toHaveAttribute('data-mode', 'example');
     await expect(page.locator('#worked-kicker')).toContainText('Worked example');
@@ -115,6 +148,7 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
     await openHome(page);
     await page.locator('#btn-map').click();
     await page.locator('#map-literacy').click();
+    await showSkillList(page);
     await page.locator('#map-board button[data-skill="lit-y1-noun"]').evaluate((node) => node.click());
     await expect(page.locator('#game-screen')).toHaveAttribute('data-mode', 'example');
     for (let guard = 0; guard < 6; guard += 1) {
@@ -222,7 +256,7 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
   });
 
   assertNoErrors();
-  expect(report.screens).toHaveLength(21 + HANDS_ON_TYPES.length);
+  expect(report.screens).toHaveLength(25 + HANDS_ON_TYPES.length);
   if (ENFORCE) {
     expect(report.violations, 'WCAG 2.2 AA violations').toEqual([]);
   }

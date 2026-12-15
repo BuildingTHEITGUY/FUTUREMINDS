@@ -27,6 +27,10 @@
                 <button id="btn-adult" class="btn-small btn-adult" type="button">Grown-ups: set a starting year</button>
                 <button id="btn-map" class="btn-map" type="button">Skill map</button>
                 <button id="btn-missions" class="btn-map" type="button">Leader missions</button>
+                <div class="home-tools">
+                    <button id="btn-look" class="btn-small" type="button">Your look</button>
+                    <button id="btn-rewards" class="btn-small" type="button">What you've grown</button>
+                </div>
 
                 <p class="dedication">
                     Dedicated with boundless love to my sons, Aseem &amp; Aakif. <br> — Dad ❤️
@@ -52,9 +56,19 @@
 
             <section id="map-screen" class="screen hidden" aria-labelledby="map-title">
                 <h1 id="map-title" class="map-title" tabindex="-1">Skill map</h1>
-                <p class="map-lead" id="map-lead">Each light is a skill. Locked ones wait. Open ones are ready to grow.</p>
+                <p class="map-lead" id="map-lead">Places group skills by year and topic. On the adventure map you can choose any skill. The skill list is the same map in writing, and it still waits for earlier skills before it starts them.</p>
+                <p id="grow-note" class="grow-note hidden" role="status"></p>
+                <div class="home-tools">
+                    <button id="btn-look-map" class="btn-small" type="button">Your look</button>
+                    <button id="btn-rewards-map" class="btn-small" type="button">What you've grown</button>
+                </div>
+                <div class="map-switch" role="group" aria-label="How the map is shown">
+                    <button type="button" id="view-world" aria-pressed="true">Adventure map</button>
+                    <button type="button" id="view-list" aria-pressed="false">Skill list</button>
+                </div>
                 <div class="mentor-container">
                     <div class="mentor-avatar" id="map-mentor-avatar"></div>
+                    <div class="you-avatar" id="you-map" data-you-avatar></div>
                     <div class="mentor-card">
                         <p class="mentor-name" id="map-mentor-name">Noor</p>
                         <p class="mentor-value" id="map-mentor-value">Leads with curiosity</p>
@@ -73,10 +87,25 @@
                     <li>Learning means the skill is open.</li>
                     <li>Mastered means careful practice made it stick.</li>
                     <li>Due for review means it is time to practise again.</li>
-                    <li>Locked means an earlier skill comes first.</li>
+                    <li>Locked means an earlier skill comes first. On the adventure map you can still choose it.</li>
+                    <li>Not started means that place has no practice yet.</li>
                     <li id="map-legend-next" class="hidden">A good next step is where the warm-up suggests you grow.</li>
                 </ul>
-                <div id="map-board"></div>
+                <div id="world-wrap">
+                    <p id="world-help" class="map-lead">Arrow keys move between places. Enter opens a place. You can choose any skill inside.</p>
+                    <div id="world-scroll">
+                        <div id="world-map"></div>
+                    </div>
+                    <section id="region-panel" class="region-panel hidden" aria-labelledby="region-panel-title">
+                        <h2 id="region-panel-title" tabindex="-1">Place</h2>
+                        <p id="region-panel-lead"></p>
+                        <ul id="region-skills" class="skill-list"></ul>
+                        <button id="region-panel-close" class="btn-small" type="button">Back to the map</button>
+                    </section>
+                </div>
+                <div id="map-list-wrap" class="hidden">
+                    <div id="map-board"></div>
+                </div>
                 <p id="map-detail" class="map-detail" role="status" aria-live="polite"></p>
                 <button id="btn-map-back" class="btn-small" type="button">Back</button>
             </section>
@@ -107,6 +136,7 @@
 
                 <div class="mentor-container">
                     <div class="mentor-avatar" id="mission-mentor-avatar"></div>
+                    <div class="you-avatar" id="you-mission" data-you-avatar></div>
                     <div class="mentor-card">
                         <p class="mentor-name" id="mission-mentor-name">Noor</p>
                         <p class="mentor-value" id="mission-mentor-value">Leads with curiosity</p>
@@ -134,6 +164,7 @@
                 </header>
                 <div class="mentor-container">
                     <div class="mentor-avatar" id="placement-mentor-avatar"></div>
+                    <div class="you-avatar" id="you-placement" data-you-avatar></div>
                     <div class="mentor-card">
                         <p class="mentor-name" id="placement-mentor-name">Noor</p>
                         <p class="mentor-value" id="placement-mentor-value">Leads with curiosity</p>
@@ -167,6 +198,7 @@
             <section id="placement-result" class="screen hidden" aria-labelledby="placement-result-title">
                 <div class="mentor-container">
                     <div class="mentor-avatar" id="placement-result-avatar"></div>
+                    <div class="you-avatar" id="you-placement-result" data-you-avatar></div>
                     <div class="mentor-card">
                         <p class="mentor-name" id="placement-result-name">Noor</p>
                         <p class="mentor-value" id="placement-result-value">Leads with curiosity</p>
@@ -187,6 +219,26 @@
                 </div>
             </section>
 
+            <section id="look-screen" class="screen hidden" aria-labelledby="look-title">
+                <h1 id="look-title" class="map-title" tabindex="-1">Your look</h1>
+                <p class="map-lead">This is you on the map and beside your mentors. Every skin, hair, head covering, and way of moving is yours from the start. Pins, a cape, and a backpack grow from practice. Nothing here is for sale.</p>
+                <div id="avatar-preview" class="avatar-preview"></div>
+                <form id="avatar-form" class="look-form"></form>
+                <button id="btn-look-back" class="btn-small" type="button">Back</button>
+            </section>
+
+            <section id="rewards-screen" class="screen hidden" aria-labelledby="rewards-title">
+                <h1 id="rewards-title" class="map-title" tabindex="-1">What you've grown</h1>
+                <p class="map-lead">These grow from mastery, reviews, worked examples, keeping trying, and Leader Mission badges. They stay yours. Nothing runs out, and nothing is for sale.</p>
+                <h2 id="reward-earned-title" class="map-cast-label">Yours already</h2>
+                <ul id="reward-earned" class="reward-list" aria-labelledby="reward-earned-title"></ul>
+                <h2 id="reward-growing-title" class="map-cast-label">Still growing</h2>
+                <ul id="reward-growing" class="reward-list" aria-labelledby="reward-growing-title"></ul>
+                <h2 id="reward-decor-title" class="map-cast-label">On your map</h2>
+                <ul id="reward-decor" class="reward-list" aria-labelledby="reward-decor-title"></ul>
+                <button id="btn-rewards-back" class="btn-small" type="button">Back</button>
+            </section>
+
             <section id="game-screen" class="screen hidden" aria-labelledby="game-heading">
                 <header class="header">
                     <div class="header-status">
@@ -202,6 +254,7 @@
 
                 <div class="mentor-container">
                     <div class="mentor-avatar" id="mentor-avatar"></div>
+                    <div class="you-avatar" id="you-game" data-you-avatar></div>
                     <div class="mentor-card">
                         <p class="mentor-name" id="mentor-name">Noor</p>
                         <p class="mentor-value" id="mentor-value">Leads with curiosity</p>
