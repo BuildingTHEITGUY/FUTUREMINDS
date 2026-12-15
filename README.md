@@ -25,6 +25,16 @@ Any practice question has an "I need a hint" button. The ladder has three rungs:
 
 To add a skill, add its questions, append one object to `skills` in `js/skills.js`, and run `npm test`. The graph tests check cycles, prerequisites, and that every skill has questions.
 
+## Adventure map, your look, and what you've grown
+
+The skill map opens on an adventure map. Each place is one strand in one year, so the whole skill graph is still the map. Paths join a place to the places its skills grow from. A place shows not started, learning, mastered, or review due, and a good next step from the warm-up wears a marker. Your look stands on that place.
+
+The adventure map never blocks a skill. Locked and unlocked are a guide. Open any place and choose any skill inside it. The skill list is the same map written out, for a screen reader or for less motion, and it still waits for earlier skills before it starts them. Arrow keys move between places. Enter opens a place. Escape returns to the map. `prefers-reduced-motion` opens the skill list first. The map can still be chosen, and it does not animate.
+
+Your look is built from original art: skin tone, hair, a head covering (including hijab), glasses, a wheelchair or another mobility aid, and clothes. Those choices are there from the start. The look stands on the map and beside the mentors. It is stored under `futureminds.avatar.v1`.
+
+Pins, a cape, a backpack, and map decorations grow from five kinds of effort: skills mastered, reviews finished, worked examples finished, times you kept trying with the hint ladder, and Leader Mission badges. This follows white-hat Octalysis and self-determination theory: the child chooses the look and which decorations stay up (autonomy), the unlocks mark real progress (competence), and mission badges travel with the mentors (relatedness). There are no loot boxes, random prizes, timers, countdowns, streak loss, leaderboards, or purchases. Wording praises effort and strategy. Unlocks are stored under `futureminds.rewards.v1`. They are derived from progress, hints, and badges when those already exist, so a returning player is backfilled, and an unlock is never removed.
+
 ## Find your starting point
 
 The home screen, and each grade screen, offers a short warm-up called Find your starting point. It is separate for numeracy and for English grammar. A mentor asks 8 to 15 questions from the skill banks already in the graph. A correct answer steps up a year or two, and a miss steps down. The steps get smaller as the warm-up goes on, and it stops early once the year settles. There is no score and no hint. "I'm not sure yet" counts the same as a miss, with no penalty words.

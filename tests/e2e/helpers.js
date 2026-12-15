@@ -10,6 +10,12 @@ export async function openHome(page) {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
 }
 
+export async function showSkillList(page) {
+  const list = page.locator('#view-list');
+  if ((await list.getAttribute('aria-pressed')) !== 'true') await list.click();
+  await expect(page.locator('#map-board')).toBeVisible();
+}
+
 export async function startRound(page, subject, grade) {
   await openHome(page);
   await page.locator(`#subject-screen button[data-subject="${subject}"]`).click();
