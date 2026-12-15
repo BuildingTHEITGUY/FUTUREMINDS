@@ -15,7 +15,13 @@ Question generators live in `js/questions/` (one file per subject, with the Engl
 
 ## Mastery
 
-A session is one page load. A correct first try adds at most one credit for that skill in that session. A second try does not, and a miss does not wipe credits. A skill is mastered after 3 first-try credits from 3 sessions on at least 2 different days. Two credits (nearly mastered) unlock the next skill. Reviews then fall due after 1, 3, 7, 14, 30, and 60 days. A first-try review moves to the next gap. A second-try review keeps the gap. A revealed answer sets the next review for tomorrow. Saved question bags from before this schema are split into per-skill bags so unseen questions still come first. Progress lives in `localStorage` under `futureminds.progress.v1`.
+A session is one page load. A correct first try adds at most one credit for that skill in that session. A second try does not, and a miss does not wipe credits. A hint on that first try still earns credit: a nudge keeps three quarters, and a strategy or a near-complete step keeps half. The credit is never blocked. A skill is mastered after credits that add up to 3, on at least 2 different days. Two full credits (nearly mastered) unlock the next skill. Reviews then fall due after 1, 3, 7, 14, 30, and 60 days. A first-try review moves to the next gap. A second-try review keeps the gap. A revealed answer sets the next review for tomorrow. Saved question bags from before this schema are split into per-skill bags so unseen questions still come first. Progress lives in `localStorage` under `futureminds.progress.v1`.
+
+## Worked examples and hints
+
+Opening a skill from the map, or starting the skill the warm-up suggests, begins with one worked example when that skill is new or the last example was a long gap (14 days, or a review that has been due for a week). A mentor from the cast shows the solution one step at a time. The child taps Next. This follows the worked-example effect (Sweller) and backward fading (Renkl, Atkinson): the next practice item leaves the last step for the child, the one after that leaves the last two, and then the child works alone. A missed faded step restores one step on the next item.
+
+Any practice question has an "I need a hint" button. The ladder has three rungs: a nudge that points attention, a strategy, and a near-complete step that is never just the answer. A wrong answer or a long pause offers the button in growth-mindset wording. Hint use for each skill (how many, and the deepest rung) is stored in `localStorage` under `futureminds.hints.v1`, separate from skill progress and from missions. Steps and hint text are built from the question, with hand-written steps for the core number skills, fractions, early grammar, and the hands-on models.
 
 To add a skill, add its questions, append one object to `skills` in `js/skills.js`, and run `npm test`. The graph tests check cycles, prerequisites, and that every skill has questions.
 

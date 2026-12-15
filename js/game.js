@@ -5,12 +5,24 @@ import { isHandsOn, itemHelp, mountItem } from "./items/mount.js";
 import { renderSkillMap, showMapGuide } from "./map-view.js";
 import { mountMissions, renderBadges } from "./mission-play.js";
 import { loadMissions } from "./missions.js";
-import { createSessionId, isMastered, loadProgress, masteryCheer, recordAnswer, saveProgress, todayIso } from "./mastery.js";
+import { createSessionId, isMastered, loadProgress, masteryCheer, recordAnswer, saveProgress, skillStatus, todayIso } from "./mastery.js";
 import { mountPlacement } from "./placement-play.js";
 import { recommendedSkills } from "./placement.js";
 import { present } from "./question.js";
 import { poolFor } from "./questions/index.js";
 import { applyAnswer } from "./scoring.js";
+import {
+    afterExample,
+    afterFadedItem,
+    buildScaffold,
+    fadeKicker,
+    fadedSteps,
+    loadHints,
+    openingPlan,
+    recordHintUse,
+    saveHints,
+    writePhase,
+} from "./scaffold.js";
 import { createScheduler, dueSkills } from "./schedule.js";
 import { migrateStoredBags, poolForSkill, skillById, skillForQuestion, skills } from "./skills.js";
 
@@ -38,6 +50,14 @@ function createState() {
         currentQuestion: null,
         currentSkillId: null,
         focusSkillId: null,
+        mode: "practice",
+        fadeHidden: 0,
+        hintLevel: 0,
+        fadeMiss: false,
+        fadeSettled: true,
+        pendingExample: false,
+        fillsOpen: false,
+        example: null,
     };
 }
 
@@ -87,6 +107,16 @@ export function createGame(doc, storage) {
     const feedback = doc.getElementById("feedback");
     const nextButton = doc.getElementById("btn-next");
     const continueButton = doc.getElementById("btn-continue");
+    const workedPanel = doc.getElementById("worked-panel");
+    const workedKicker = doc.getElementById("worked-kicker");
+    const workedSteps = doc.getElementById("worked-steps");
+    const fadeFills = doc.getElementById("fade-fills");
+    const scaffoldLive = doc.getElementById("scaffold-live");
+    const hintButton = doc.getElementById("btn-hint");
+    const hintLadder = doc.getElementById("hint-ladder");
+    const hintOffer = doc.getElementById("hint-offer");
+    const IDLE_MS = 45000;
+    let idleTimer = 0;
 
     function moveFocus(element) {
         if (!element || typeof element.focus !== "function") return;
@@ -139,7 +169,324 @@ export function createGame(doc, storage) {
     }
 
     function optionButtons() {
-        return [...optionsContainer.querySelectorAll(".btn-option")];
+        return [...optionsContainer.querySelectorAll(":scope > .btn-option")];
+    }
+
+    function clearIdle() {
+        const view = doc.defaultView;
+        if (view) view.clearTimeout(idleTimer);
+        idleTimer = 0;
+    }
+
+    function armIdle() {
+        clearIdle();
+        const view = doc.defaultView;
+        if (!view || state.mode === "example" || gameScreen.classList.contains("hidden") || !state.currentQuestion) return;
+        idleTimer = view.setTimeout(() => {
+            if (state.mode === "example" || state.hintLevel >= 3) return;
+            if (hintOffer) hintOffer.textContent = "Take your time. If you are stuck, tap I need a hint. A hint is a tool, not a setback.";
+            if (hintButton) hintButton.classList.add("offered");
+        }, IDLE_MS);
+    }
+
+    function announceScaffold(message) {
+        if (!scaffoldLive) return;
+        scaffoldLive.textContent = "";
+        const write = () => {
+            scaffoldLive.textContent = message;
+        };
+        const view = doc.defaultView;
+        if (view) view.setTimeout(write, 30);
+        else write();
+    }
+
+    function resetHintUi() {
+        state.hintLevel = 0;
+        if (hintLadder) hintLadder.replaceChildren();
+        if (hintOffer) hintOffer.textContent = "";
+        if (!hintButton) return;
+        hintButton.disabled = false;
+        hintButton.textContent = "I need a hint";
+        hintButton.classList.remove("offered");
+        hintButton.classList.add("hidden");
+    }
+
+    function clearWorkedPanel() {
+        if (workedPanel) workedPanel.classList.add("hidden");
+        if (workedKicker) workedKicker.textContent = "";
+        if (workedSteps) workedSteps.replaceChildren();
+        if (fadeFills) fadeFills.replaceChildren();
+        state.fillsOpen = false;
+        optionsContainer.inert = false;
+        delete optionsContainer.dataset.locked;
+    }
+
+    function paintSteps(steps) {
+        if (!workedSteps) return;
+        workedSteps.replaceChildren();
+        steps.forEach((item, index) => {
+            const li = doc.createElement("li");
+            li.className = "worked-step";
+            li.id = `worked-step-${index + 1}`;
+            li.tabIndex = -1;
+            const label = doc.createElement("span");
+            label.className = "worked-step-label";
+            label.textContent = `Step ${index + 1}`;
+            const body = doc.createElement("span");
+            body.textContent = item.text;
+            li.append(label, body);
+            workedSteps.append(li);
+        });
+    }
+
+    function lockAnswers(locked) {
+        state.fillsOpen = locked;
+        optionsContainer.inert = locked;
+        optionsContainer.dataset.locked = locked ? "true" : "false";
+        const check = optionsContainer.querySelector("[data-hands-key='check']");
+        if (check) check.disabled = locked;
+        if (!isHandsOn(state.currentQuestion)) {
+            for (const button of optionButtons()) {
+                if (!button.classList.contains("wrong") && !button.classList.contains("correct")) button.disabled = locked;
+            }
+        }
+    }
+
+    function onFill(step, button, choice) {
+        if (button.disabled) return;
+        const group = button.parentElement;
+        for (const item of group.querySelectorAll("button")) item.disabled = true;
+        const status = doc.createElement("span");
+        status.className = "option-status";
+        const mark = doc.createElement("span");
+        mark.className = "status-mark";
+        mark.setAttribute("aria-hidden", "true");
+        if (choice === step.answer) {
+            button.classList.add("correct");
+            mark.textContent = "✓ ";
+            status.append(mark, doc.createTextNode("That's the step"));
+            button.append(status);
+            announceScaffold(`Step done. ${step.text}`);
+        } else {
+            state.fadeMiss = true;
+            button.classList.add("wrong");
+            mark.textContent = "✗ ";
+            status.append(mark, doc.createTextNode("Not this one"));
+            button.append(status);
+            const note = doc.createElement("p");
+            note.className = "fade-prompt";
+            note.textContent = `Here is that step: ${step.text}`;
+            group.after(note);
+            announceScaffold(`Here is that step. ${step.text}`);
+        }
+        if (!fadeFills.querySelector("button:not([disabled])")) {
+            lockAnswers(false);
+            if (answerHelp) {
+                answerHelp.textContent = isHandsOn(state.currentQuestion)
+                    ? itemHelp(state.currentQuestion)
+                    : "Now finish the last step. Press 1, 2, 3, or 4, or tap an answer.";
+            }
+            moveFocus(questionText);
+        }
+        armIdle();
+    }
+
+    function mountPracticeScaffold(question) {
+        clearWorkedPanel();
+        resetHintUi();
+        state.mode = "practice";
+        state.fadeMiss = false;
+        state.fadeSettled = false;
+        if (gameScreen) gameScreen.dataset.mode = state.fadeHidden > 0 ? "fade" : "practice";
+        if (hintButton) hintButton.classList.remove("hidden");
+        if (!question?.steps || state.fadeHidden < 1) return;
+        mentorSpeech.textContent = state.fadeHidden === 1
+            ? "Your turn. I left the last step for you."
+            : "A little more is yours now. Start with the open step.";
+        const view = fadedSteps(question.steps, state.fadeHidden);
+        if (workedPanel) workedPanel.classList.remove("hidden");
+        if (workedKicker) workedKicker.textContent = fadeKicker(state.fadeHidden);
+        paintSteps(view.visible);
+        if (fadeFills) {
+            view.fills.forEach((item) => {
+                const block = doc.createElement("div");
+                block.className = "fade-fill";
+                const prompt = doc.createElement("p");
+                prompt.className = "fade-prompt";
+                prompt.id = `fade-prompt-${item.id}`;
+                prompt.textContent = item.prompt;
+                const group = doc.createElement("div");
+                group.className = "fade-choices";
+                group.setAttribute("role", "group");
+                group.setAttribute("aria-labelledby", prompt.id);
+                for (const choice of item.choices) {
+                    const button = doc.createElement("button");
+                    button.type = "button";
+                    button.className = "btn-option btn-fade";
+                    button.textContent = choice;
+                    button.addEventListener("click", () => onFill(item, button, choice));
+                    group.append(button);
+                }
+                block.append(prompt, group);
+                fadeFills.append(block);
+            });
+        }
+        if (view.fills.length > 0) {
+            lockAnswers(true);
+            if (answerHelp) answerHelp.textContent = "Answer the open step first. Then finish the last step.";
+            announceScaffold(`${fadeKicker(state.fadeHidden)} ${view.fills[0].prompt}`);
+            const prompt = fadeFills?.querySelector(".fade-prompt");
+            if (prompt) {
+                prompt.tabIndex = -1;
+                moveFocus(prompt);
+            }
+        } else if (workedKicker) {
+            announceScaffold(workedKicker.textContent);
+        }
+    }
+
+    function fadeHiddenFor(skill) {
+        if (!state.focusSkillId || skill.id !== state.focusSkillId) return 0;
+        const record = loadHints(store).skills[skill.id];
+        if (record?.phase === "fade" && (record.hidden === 1 || record.hidden === 2)) return record.hidden;
+        return 0;
+    }
+
+    function showExample(skill, spec) {
+        const scaffold = buildScaffold(spec);
+        state.mode = "example";
+        state.example = { skillId: skill.id, spec, scaffold, shown: 0 };
+        state.currentQuestion = null;
+        state.currentSkillId = skill.id;
+        state.attempt = 0;
+        state.fadeHidden = 0;
+        state.fadeSettled = true;
+        state.fillsOpen = false;
+        clearIdle();
+        gameScreen.dataset.mode = "example";
+        gameHeading.innerText = `${subjectName(skill.subject)} · Grade ${skill.year}`;
+        if (skillLabel) skillLabel.textContent = `Skill: ${skill.name}`;
+        questionText.innerText = spec.text;
+        if (answerHelp) answerHelp.textContent = "Tap Next for each step of this worked example.";
+        optionsContainer.replaceChildren();
+        itemHandle = null;
+        handsBusy = false;
+        delete optionsContainer.dataset.itemType;
+        optionsContainer.classList.remove("hands-on-host");
+        optionsContainer.inert = false;
+        clearFeedback();
+        resetHintUi();
+        if (workedPanel) workedPanel.classList.remove("hidden");
+        if (workedSteps) workedSteps.replaceChildren();
+        if (fadeFills) fadeFills.replaceChildren();
+        if (workedKicker) workedKicker.textContent = "Worked example. Tap Next for the first step.";
+        nextButton.textContent = "Next";
+        nextButton.disabled = false;
+        nextButton.classList.remove("hidden");
+        mentorSpeech.textContent = "Let's walk through one together. Tap Next when you want the next step.";
+        announceScaffold(`Worked example. ${spec.text}`);
+        if (!gameScreen.classList.contains("hidden")) moveFocus(questionText);
+    }
+
+    function advanceExample() {
+        const example = state.example;
+        if (!example) return;
+        if (example.shown >= example.scaffold.steps.length) {
+            finishExample();
+            return;
+        }
+        example.shown += 1;
+        const item = example.scaffold.steps[example.shown - 1];
+        paintSteps(example.scaffold.steps.slice(0, example.shown));
+        if (workedKicker) workedKicker.textContent = `Worked example. Step ${example.shown} of ${example.scaffold.steps.length}.`;
+        announceScaffold(`Step ${example.shown} of ${example.scaffold.steps.length}. ${item.text}`);
+        if (example.shown === example.scaffold.steps.length) nextButton.textContent = "Try one yourself";
+        const node = doc.getElementById(`worked-step-${example.shown}`);
+        moveFocus(node || nextButton);
+    }
+
+    function finishExample() {
+        const example = state.example;
+        if (!example) return;
+        const hints = loadHints(store);
+        writePhase(hints, example.skillId, afterExample(), todayIso());
+        saveHints(store, hints);
+        state.example = null;
+        state.mode = "practice";
+        state.pendingExample = false;
+        nextButton.textContent = "Next";
+        nextButton.classList.add("hidden");
+        nextButton.disabled = true;
+        generateQuestion();
+    }
+
+    function beginRound() {
+        state.mode = "practice";
+        state.pendingExample = false;
+        state.fadeSettled = true;
+        state.example = null;
+        nextButton.textContent = "Next";
+        if (state.focusSkillId) {
+            const skill = skillById(state.focusSkillId);
+            const hints = loadHints(store);
+            const record = hints.skills[skill.id];
+            const due = skillStatus(skill, progress, todayIso(), skills) === "due";
+            if (openingPlan(record, todayIso(), { due }).phase === "example") {
+                showExample(skill, bag.next("skill", skill.id, poolForSkill(skill)));
+                return;
+            }
+        }
+        generateQuestion();
+    }
+
+    function settleFade() {
+        if (state.fadeSettled) return;
+        state.fadeSettled = true;
+        if (!state.focusSkillId || state.fadeHidden < 1) return;
+        if (state.currentSkillId !== state.focusSkillId) return;
+        const next = afterFadedItem(state.fadeHidden, { correct: !state.fadeMiss });
+        const hints = loadHints(store);
+        if (next.phase === "example") {
+            state.pendingExample = true;
+            writePhase(hints, state.focusSkillId, { phase: "example", hidden: 0 });
+        } else {
+            writePhase(hints, state.focusSkillId, next);
+        }
+        saveHints(store, hints);
+    }
+
+    function continuePractice() {
+        settleFade();
+        generateQuestion();
+    }
+
+    function revealHint() {
+        const question = state.currentQuestion;
+        if (!question?.ladder || !hintButton || !hintLadder || state.hintLevel >= 3) return;
+        state.hintLevel += 1;
+        const rung = question.ladder[state.hintLevel - 1];
+        const block = doc.createElement("p");
+        block.className = "hint-rung";
+        block.tabIndex = -1;
+        const label = doc.createElement("span");
+        label.className = "hint-rung-label";
+        label.textContent = state.hintLevel === 1 ? "Hint 1. A nudge." : state.hintLevel === 2 ? "Hint 2. A strategy." : "Hint 3. Almost the whole step.";
+        const body = doc.createElement("span");
+        body.textContent = rung.text;
+        block.append(label, body);
+        hintLadder.append(block);
+        if (state.currentSkillId) {
+            const hints = loadHints(store);
+            recordHintUse(hints, state.currentSkillId, state.hintLevel);
+            saveHints(store, hints);
+        }
+        mentorSpeech.textContent = "Asking for a hint is a strong move. Use it, then try the step.";
+        if (state.hintLevel >= 3) {
+            hintButton.disabled = true;
+            hintButton.textContent = "That's the last hint";
+        }
+        moveFocus(block);
+        armIdle();
     }
 
     function displayQuestion(question) {
@@ -158,6 +505,8 @@ export function createGame(doc, storage) {
                 },
             });
             if (!gameScreen.classList.contains("hidden")) moveFocus(questionText);
+            mountPracticeScaffold(question);
+            armIdle();
             return;
         }
         if (answerHelp) answerHelp.textContent = "Press 1, 2, 3, or 4, or tap an answer.";
@@ -182,6 +531,8 @@ export function createGame(doc, storage) {
         if (!gameScreen.classList.contains("hidden")) {
             moveFocus(questionText);
         }
+        mountPracticeScaffold(question);
+        armIdle();
     }
 
     function focusYear() {
@@ -215,8 +566,12 @@ export function createGame(doc, storage) {
 
     function serve(skill, spec) {
         const question = present(spec);
+        const scaffold = buildScaffold(spec);
+        question.steps = scaffold.steps;
+        question.ladder = scaffold.ladder;
         state.currentQuestion = question;
         state.currentSkillId = skill.id;
+        state.fadeHidden = fadeHiddenFor(skill);
         state.attempt = 0;
         gameHeading.innerText = `${subjectName(skill.subject)} · Grade ${skill.year}`;
         if (skillLabel) skillLabel.textContent = `Skill: ${skill.name}`;
@@ -224,6 +579,12 @@ export function createGame(doc, storage) {
     }
 
     function generateQuestion() {
+        if (state.pendingExample && state.focusSkillId) {
+            state.pendingExample = false;
+            const skill = skillById(state.focusSkillId);
+            showExample(skill, bag.next("skill", skill.id, poolForSkill(skill)));
+            return;
+        }
         const input = scheduleInput();
         if (useGradeBag(input)) {
             const year = input.focusYear;
@@ -261,7 +622,7 @@ export function createGame(doc, storage) {
         doc.body.classList.remove("map-open");
         subjectScreen.classList.add("hidden");
         gameScreen.classList.remove("hidden");
-        generateQuestion();
+        beginRound();
         const skill = skillById(state.currentSkillId);
         const picked = Number(state.grade);
         if (picked >= 1 && picked <= 8 && skill.year < picked) {
@@ -304,7 +665,7 @@ export function createGame(doc, storage) {
         memeOverlay.classList.add("hidden");
         doc.body.classList.remove("modal-open");
         pageRoot.removeAttribute("inert");
-        generateQuestion();
+        continuePractice();
     }
 
     function onKeyDown(event) {
@@ -336,6 +697,7 @@ export function createGame(doc, storage) {
         }
 
         if (gameScreen.classList.contains("hidden") || event.repeat) return;
+        if (state.mode === "example" || state.fillsOpen) return;
         if (isHandsOn(state.currentQuestion)) return;
         const index = "1234".indexOf(event.key);
         if (index === -1) return;
@@ -346,18 +708,21 @@ export function createGame(doc, storage) {
     }
 
     function noteOutcome(result, firstTry) {
+        const hinted = Boolean(result.correct && firstTry && state.hintLevel > 0);
         const outcome = state.currentSkillId
             ? recordAnswer(progress, {
                 skillId: state.currentSkillId,
                 firstTry: Boolean(result.correct && firstTry),
                 revealed: Boolean(result.reveal),
+                hintLevel: hinted ? state.hintLevel : 0,
                 sessionId,
                 today: todayIso(),
             })
             : null;
         if (outcome) saveProgress(store, progress);
         const cheer = outcome?.newlyMastered ? masteryCheer(skillById(state.currentSkillId)) : "";
-        mentorSpeech.innerText = cheer || result.speech;
+        const speech = hinted ? "You used a hint and worked it out. That still counts." : result.speech;
+        mentorSpeech.innerText = cheer || speech;
         updateStats();
         return cheer;
     }
@@ -373,18 +738,20 @@ export function createGame(doc, storage) {
             setFeedback("ok", cheer ? `Correct! ${cheer}` : "Correct!");
             const view = doc.defaultView;
             if (view) {
-                view.setTimeout(() => {
+                    view.setTimeout(() => {
                     handsBusy = false;
                     if (cheer) showMeme(cheer);
                     else if (result.celebrate) showMeme();
-                    else generateQuestion();
+                    else continuePractice();
                 }, result.delay);
             }
             return;
         }
+        state.fadeMiss = true;
         if (result.retry) {
             itemHandle.showHint();
-            setFeedback("hint", `Not quite. Hint: ${result.hint}`);
+            setFeedback("hint", `Not quite. That's part of learning. Hint: ${result.hint}`);
+            if (hintButton) hintButton.classList.add("offered");
             return;
         }
         handsBusy = true;
@@ -410,15 +777,17 @@ export function createGame(doc, storage) {
                 view.setTimeout(() => {
                     if (cheer) showMeme(cheer);
                     else if (result.celebrate) showMeme();
-                    else generateQuestion();
+                    else continuePractice();
                 }, result.delay);
             }
             return;
         }
 
+        state.fadeMiss = true;
         if (result.retry) {
             showStatus(button, "wrong", "Not this one", "✗");
-            setFeedback("hint", `Not quite. Hint: ${result.hint}`);
+            setFeedback("hint", `Not quite. That's part of learning. Hint: ${result.hint}`);
+            if (hintButton) hintButton.classList.add("offered");
             const nextEnabled = optionsContainer.querySelector(".btn-option:not(:disabled)");
             if (nextEnabled) moveFocus(nextEnabled);
             return;
@@ -539,6 +908,9 @@ export function createGame(doc, storage) {
     });
 
     doc.getElementById("btn-quit").addEventListener("click", () => {
+        clearIdle();
+        state.mode = "practice";
+        state.example = null;
         gameScreen.classList.add("hidden");
         doc.body.classList.remove("map-open");
         subjectScreen.classList.remove("hidden");
@@ -551,9 +923,19 @@ export function createGame(doc, storage) {
 
     nextButton.addEventListener("click", () => {
         if (nextButton.disabled) return;
+        if (state.mode === "example") {
+            advanceExample();
+            return;
+        }
         nextButton.disabled = true;
-        generateQuestion();
+        continuePractice();
     });
+
+    if (hintButton) {
+        hintButton.addEventListener("click", () => {
+            revealHint();
+        });
+    }
 
     const castNote = doc.getElementById("cast-note");
     if (castNote) castNote.textContent = castIntro();
@@ -577,8 +959,13 @@ export function createGame(doc, storage) {
     // Test seam: show one prepared question on the real game screen.
     function previewQuestion(spec) {
         const question = present(spec);
+        const scaffold = buildScaffold(spec);
+        question.steps = scaffold.steps;
+        question.ladder = scaffold.ladder;
         state.currentQuestion = question;
         state.currentSkillId = null;
+        state.fadeHidden = 0;
+        state.mode = "practice";
         state.attempt = 0;
         state.score = 0;
         state.streak = 0;

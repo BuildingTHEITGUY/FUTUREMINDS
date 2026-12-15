@@ -100,6 +100,42 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
     }));
   }
 
+  findings.push(await scan(page, 'worked-example', async () => {
+    await openHome(page);
+    await page.locator('#btn-map').click();
+    await page.locator('#map-board button[data-skill="num-y1-take-away"]').click();
+    await expect(page.locator('#game-screen')).toHaveAttribute('data-mode', 'example');
+    await expect(page.locator('#worked-kicker')).toContainText('Worked example');
+    await expect(page.locator('#btn-next')).toBeVisible();
+    await page.locator('#btn-next').click();
+    await expect(page.locator('.worked-step')).toHaveCount(1);
+  }));
+
+  findings.push(await scan(page, 'faded-step', async () => {
+    await openHome(page);
+    await page.locator('#btn-map').click();
+    await page.locator('#map-literacy').click();
+    await page.locator('#map-board button[data-skill="lit-y1-noun"]').evaluate((node) => node.click());
+    await expect(page.locator('#game-screen')).toHaveAttribute('data-mode', 'example');
+    for (let guard = 0; guard < 6; guard += 1) {
+      if (await page.locator('#options-container .btn-option').count() === 4) break;
+      await page.locator('#btn-next').click();
+    }
+    await expect(page.locator('#game-screen')).toHaveAttribute('data-mode', 'fade');
+    await expect(page.locator('#worked-kicker')).toContainText('last step');
+    await expect(page.locator('#btn-hint')).toBeVisible();
+  }));
+
+  findings.push(await scan(page, 'hint-ladder', async () => {
+    await startRound(page, 'numeracy', '1');
+    await page.locator('#btn-hint').click();
+    await expect(page.locator('.hint-rung')).toHaveCount(1);
+    await page.locator('#btn-hint').click();
+    await page.locator('#btn-hint').click();
+    await expect(page.locator('.hint-rung')).toHaveCount(3);
+    await expect(page.locator('#btn-hint')).toBeDisabled();
+  }));
+
   findings.push(await scan(page, 'meme-overlay', async () => {
     await startRound(page, 'numeracy', '1');
     await page.evaluate(() => showMeme());
@@ -186,7 +222,7 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
   });
 
   assertNoErrors();
-  expect(report.screens).toHaveLength(18 + HANDS_ON_TYPES.length);
+  expect(report.screens).toHaveLength(21 + HANDS_ON_TYPES.length);
   if (ENFORCE) {
     expect(report.violations, 'WCAG 2.2 AA violations').toEqual([]);
   }
