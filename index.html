@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Future Minds</title>
+    <meta name="description" content="Maths and English games for children, from the foundation years to Year 8. No ads and no account. Progress stays on this device.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,54 +13,111 @@
         <a class="skip-link" href="#app">Skip to content</a>
         <main id="app">
             <section id="subject-screen" class="screen active" aria-labelledby="home-title">
-                <h1 id="home-title" class="title" tabindex="-1">FUTURE MINDS</h1>
-                <p class="subtitle">Choose your path to leadership!</p>
-                <p class="cast-note" id="cast-note">Mentors stand for curiosity, kindness, courage, perseverance, honesty, responsibility, and teamwork.</p>
+                <header class="home-bar">
+                    <h1 id="home-title" class="home-brand" tabindex="-1">Future Minds</h1>
+                    <a href="#family-screen" id="link-family" class="grownup-link">For grown-ups</a>
+                </header>
 
-                <nav class="grade-selection" aria-label="Choose a subject">
-                    <button class="btn-grade" type="button" data-subject="numeracy"><span aria-hidden="true">🔢 </span>Numeracy (Math &amp; Logic)</button>
-                    <button class="btn-grade" type="button" data-subject="literacy"><span aria-hidden="true">📚 </span>Literacy (Words &amp; Reading)</button>
+                <div class="home-hero">
+                    <div class="hero-stage">
+                        <div id="you-home" class="you-avatar hero-you" data-you-avatar></div>
+                        <div class="mentor-avatar hero-mentor" id="home-mentor"></div>
+                        <p id="home-speech" class="speech-bubble">Hi! Ready to explore?</p>
+                    </div>
+                    <button id="btn-hero" class="btn-hero" type="button">
+                        <svg class="choice-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path fill="currentColor" d="M12 2.5l2.1 6.4h6.7l-5.4 4 2.1 6.4L12 15.4 6.5 19.3l2.1-6.4-5.4-4h6.7z"/>
+                        </svg>
+                        <span id="hero-label">Start your adventure</span>
+                    </button>
+                </div>
+
+                <nav class="land-grid" aria-label="Choose a land">
+                    <button id="land-numeracy" class="land-card" type="button" data-subject="numeracy">
+                        <span class="land-art" aria-hidden="true">
+                            <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" focusable="false">
+                                <rect width="320" height="150" fill="#3146a8"/>
+                                <circle cx="262" cy="34" r="20" fill="#ffe14a"/>
+                                <path d="M0 98c36-28 62-8 96-4c34 4 48-36 86-24c32 10 58 6 138-8v88H0z" fill="#2f9e44"/>
+                                <path d="M0 124c48-16 78 10 124 4c42-6 70 18 196 2v20H0z" fill="#146b3a"/>
+                                <rect x="146" y="72" width="8" height="34" rx="2" fill="#8d5524"/>
+                                <circle cx="150" cy="64" r="16" fill="#1aa6a6"/>
+                                <rect x="36" y="86" width="44" height="30" rx="6" fill="#e6b325" stroke="#1a1440" stroke-width="3"/>
+                                <text x="58" y="107" text-anchor="middle" font-size="16" font-weight="700" fill="#1a1440" font-family="Outfit, sans-serif">123</text>
+                            </svg>
+                        </span>
+                        <span class="land-body">
+                            <span class="land-name">Number Wilds</span>
+                            <span class="land-meta">
+                                <span class="progress-ring" aria-hidden="true">
+                                    <svg viewBox="0 0 36 36" focusable="false">
+                                        <circle class="ring-track" cx="18" cy="18" r="15" pathLength="100"/>
+                                        <circle class="ring-value" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="0 100"/>
+                                    </svg>
+                                </span>
+                                <span class="ring-count">0 of 0</span>
+                            </span>
+                        </span>
+                        <span class="review-badge" hidden>Review ready</span>
+                    </button>
+                    <button id="land-literacy" class="land-card" type="button" data-subject="literacy">
+                        <span class="land-art" aria-hidden="true">
+                            <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" focusable="false">
+                                <rect width="320" height="150" fill="#7ec8ff"/>
+                                <path d="M0 78c28 16 48-16 80 0s52 16 80 0 52-16 80 0 48 16 80 0v72H0z" fill="#1aa6a6"/>
+                                <path d="M0 108c36-14 60 12 100 0s64-14 100 0 48 12 120-4v46H0z" fill="#0f7c86"/>
+                                <path d="M0 132h320v18H0z" fill="#e6c36a"/>
+                                <circle cx="64" cy="124" r="12" fill="#ff8fab" stroke="#1a1440" stroke-width="2"/>
+                                <circle cx="64" cy="124" r="5" fill="#ffe14a"/>
+                                <circle cx="214" cy="64" r="16" fill="#ffffff" stroke="#1a1440" stroke-width="3"/>
+                                <text x="214" y="70" text-anchor="middle" font-size="16" font-weight="700" fill="#1a1440" font-family="Outfit, sans-serif">A</text>
+                                <circle cx="256" cy="86" r="14" fill="#ffe14a" stroke="#1a1440" stroke-width="3"/>
+                                <text x="256" y="91" text-anchor="middle" font-size="14" font-weight="700" fill="#1a1440" font-family="Outfit, sans-serif">B</text>
+                            </svg>
+                        </span>
+                        <span class="land-body">
+                            <span class="land-name">Grammar Coast</span>
+                            <span class="land-meta">
+                                <span class="progress-ring" aria-hidden="true">
+                                    <svg viewBox="0 0 36 36" focusable="false">
+                                        <circle class="ring-track" cx="18" cy="18" r="15" pathLength="100"/>
+                                        <circle class="ring-value" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="0 100"/>
+                                    </svg>
+                                </span>
+                                <span class="ring-count">0 of 0</span>
+                            </span>
+                        </span>
+                        <span class="review-badge" hidden>Review ready</span>
+                    </button>
                 </nav>
-                <div class="placement-card">
-                    <p id="placement-invite">New here? A short warm-up with a mentor finds a friendly place to begin.</p>
-                    <button id="btn-placement" class="btn-grade" type="button">Find your starting point</button>
-                    <button id="btn-placement-later" class="btn-small" type="button">Maybe later</button>
-                </div>
-                <button id="btn-adult" class="btn-small btn-adult" type="button">Grown-ups: set a starting year</button>
-                <button id="btn-map" class="btn-map" type="button">Skill map</button>
-                <button id="btn-missions" class="btn-map" type="button">Leader missions</button>
-                <div class="home-tools">
-                    <button id="btn-look" class="btn-small" type="button">Your look</button>
-                    <button id="btn-rewards" class="btn-small" type="button">What you've grown</button>
-                </div>
 
-                <p class="dedication">
-                    Dedicated with boundless love to my sons, Aseem &amp; Aakif. <br> — Dad ❤️
-                </p>
-                <p class="family-entry"><a href="#family-screen" id="link-family">For grown-ups</a></p>
+                <nav id="home-more" class="home-more" aria-label="More to do" hidden>
+                    <button id="btn-missions" class="home-tile" type="button">
+                        <svg class="choice-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path fill="currentColor" d="M5 3h2v18H5zM7 4h12l-2.2 4L19 12H7z"/>
+                        </svg>
+                        <span>Leader Missions</span>
+                    </button>
+                    <button id="btn-look" class="home-tile" type="button">
+                        <svg class="choice-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="9" r="3.2" fill="currentColor"/>
+                            <path fill="currentColor" d="M6 19c1.2-3 3.4-4.5 6-4.5S16.8 16 18 19z"/>
+                        </svg>
+                        <span>Your look</span>
+                    </button>
+                    <button id="btn-rewards" class="home-tile" type="button">
+                        <svg class="choice-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path fill="currentColor" d="M11 21V12C8 11.4 5.6 9.2 5 6c3.2.4 5.2 2.4 6 5.4C11.8 8.2 14 6 17 6c0 3.4-2.2 5.4-6 6v9h0z"/>
+                        </svg>
+                        <span>What you've grown</span>
+                    </button>
+                </nav>
                 <p id="family-flash" class="family-flash hidden" role="status"></p>
-            </section>
-
-            <section id="start-screen" class="screen hidden" aria-labelledby="subject-title">
-                <h1 class="title" id="subject-title" tabindex="-1">NUMERACY</h1>
-                <p class="subtitle">Choose your grade to begin!</p>
-
-                <nav class="grade-selection" aria-label="Choose a grade">
-                    <button class="btn-grade" type="button" data-grade="1">Grade 1 (Spark)</button>
-                    <button class="btn-grade" type="button" data-grade="2">Grade 2 (Helper)</button>
-                    <button class="btn-grade" type="button" data-grade="3">Grade 3 (Builder)</button>
-                    <button class="btn-grade" type="button" data-grade="4">Grade 4 (Guide)</button>
-                    <button class="btn-grade" type="button" data-grade="5">Grade 5 (Beacon)</button>
-                </nav>
-                <button id="btn-placement-grades" class="btn-map" type="button">Find your starting point</button>
-                <button id="btn-adult-grades" class="btn-small" type="button">Grown-ups: set a starting year</button>
-                <button id="btn-map-grades" class="btn-small" type="button">Skill map</button>
-                <button id="btn-back-subject" class="btn-small" type="button">Back to Subjects</button>
             </section>
 
             <section id="map-screen" class="screen hidden" aria-labelledby="map-title">
                 <h1 id="map-title" class="map-title" tabindex="-1">Skill map</h1>
-                <p class="map-lead" id="map-lead">Places group skills by year and topic. On the adventure map you can choose any skill. The skill list is the same map in writing, and it still waits for earlier skills before it starts them.</p>
+                <p class="map-lead" id="map-lead">Pick a place. Try any skill inside.</p>
                 <p id="grow-note" class="grow-note hidden" role="status"></p>
                 <div class="home-tools">
                     <button id="btn-look-map" class="btn-small" type="button">Your look</button>
@@ -74,7 +133,7 @@
                     <div class="mentor-card">
                         <p class="mentor-name" id="map-mentor-name">Noor</p>
                         <p class="mentor-value" id="map-mentor-value">Leads with curiosity</p>
-                        <p class="mentor-speech" id="map-mentor-speech">Locked skills wait until the ones before them are nearly yours.</p>
+                        <p class="mentor-speech" id="map-mentor-speech">Hi! Pick a place to grow.</p>
                     </div>
                 </div>
                 <p class="map-cast-label" id="map-cast-label">Your mentors</p>
@@ -94,7 +153,7 @@
                     <li id="map-legend-next" class="hidden">A good next step is where the warm-up suggests you grow.</li>
                 </ul>
                 <div id="world-wrap">
-                    <p id="world-help" class="map-lead">Arrow keys move between places. Enter opens a place. You can choose any skill inside.</p>
+                    <p id="world-help" class="map-lead">Arrow keys move. Enter opens a place.</p>
                     <div id="world-scroll">
                         <div id="world-map"></div>
                     </div>
@@ -215,7 +274,6 @@
                     <div class="placement-actions">
                         <button id="btn-placement-map" class="btn-large" type="button">Show these on the skill map</button>
                         <button id="btn-placement-begin" class="btn-grade" type="button">Start with this skill</button>
-                        <button id="btn-placement-adult" class="btn-small" type="button">Grown-ups: change this year</button>
                         <button id="btn-placement-home" class="btn-small" type="button">Back home</button>
                     </div>
                 </div>
@@ -285,7 +343,14 @@
             </section>
             <section id="family-screen" class="screen hidden" aria-labelledby="family-title">
                 <h1 id="family-title" class="family-noprint" tabindex="-1">For grown-ups</h1>
+                <p id="family-trust" class="family-lead">No ads, no accounts, progress stays on this device.</p>
                 <p id="family-boundary" class="family-lead family-noprint">This page is not a security lock. Anyone who answered the multiplication question can read it. Everything here stays in this browser, and nothing is sent to a server. The notes below talk about effort and strategy. They do not give a grade, and they do not compare with anyone else.</p>
+                <section id="family-year" class="family-card family-noprint" aria-labelledby="family-year-title">
+                    <h2 id="family-year-title">Starting year</h2>
+                    <p>Choose where practice begins. What a child has already learned stays.</p>
+                    <button id="btn-adult" class="btn-large" type="button">Set a starting year</button>
+                </section>
+                <p class="dedication">Dedicated with boundless love to my sons, Aseem &amp; Aakif.<br>— Dad ❤️</p>
                 <p id="family-status" class="feedback family-noprint" role="status" aria-live="polite"></p>
                 <div class="family-toolbar family-noprint">
                     <button id="btn-family-back" class="btn-small" type="button">Back</button>

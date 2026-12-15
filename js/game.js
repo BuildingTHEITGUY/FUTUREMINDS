@@ -1,7 +1,8 @@
 import { avatarSvg, loadAvatar, saveAvatar } from "./avatar.js";
 import { renderAvatarBuilder } from "./avatar-view.js";
 import { createBag } from "./bag.js";
-import { cast, castIntro, cheers, gradeLabel, portrait, ranks, valueLine } from "./cast.js";
+import { cast, cheers, portrait, valueLine } from "./cast.js";
+import { landSnapshot, nextPracticeSkill, playerHasHistory } from "./home-next.js";
 import { forPlacement } from "./items/registry.js";
 import { isHandsOn, itemHelp, mountItem } from "./items/mount.js";
 import { renderSkillMap, showMapGuide } from "./map-view.js";
@@ -9,7 +10,7 @@ import { mountMissions, renderBadges } from "./mission-play.js";
 import { loadMissions } from "./missions.js";
 import { createSessionId, isMastered, loadProgress, masteryCheer, recordAnswer, saveProgress, skillStatus, todayIso } from "./mastery.js";
 import { mountPlacement } from "./placement-play.js";
-import { recommendedSkills } from "./placement.js";
+import { loadPlacement, recommendedSkills } from "./placement.js";
 import { present } from "./question.js";
 import { poolFor } from "./questions/index.js";
 import { applyAnswer } from "./scoring.js";
@@ -113,7 +114,6 @@ export function createGame(doc, storage) {
     const gameScreen = doc.getElementById("game-screen");
     const memeOverlay = doc.getElementById("meme-overlay");
     const homeTitle = doc.getElementById("home-title");
-    const subjectTitle = doc.getElementById("subject-title");
     const gameHeading = doc.getElementById("game-heading");
     const skillLabel = doc.getElementById("skill-label");
     const mapScreen = doc.getElementById("map-screen");
@@ -391,7 +391,7 @@ export function createGame(doc, storage) {
         state.fillsOpen = false;
         clearIdle();
         gameScreen.dataset.mode = "example";
-        gameHeading.innerText = `${subjectName(skill.subject)} · Grade ${skill.year}`;
+        gameHeading.innerText = `${subjectName(skill.subject)} · Year ${skill.year}`;
         if (skillLabel) skillLabel.textContent = `Skill: ${skill.name}`;
         questionText.innerText = spec.text;
         if (answerHelp) answerHelp.textContent = "Tap Next for each step of this worked example.";
@@ -604,7 +604,7 @@ export function createGame(doc, storage) {
         state.currentSkillId = skill.id;
         state.fadeHidden = fadeHiddenFor(skill);
         state.attempt = 0;
-        gameHeading.innerText = `${subjectName(skill.subject)} · Grade ${skill.year}`;
+        gameHeading.innerText = `${subjectName(skill.subject)} · Year ${skill.year}`;
         if (skillLabel) skillLabel.textContent = `Skill: ${skill.name}`;
         displayQuestion(question);
     }
@@ -650,7 +650,7 @@ export function createGame(doc, storage) {
         const mentor = cast[Math.floor(Math.random() * cast.length)];
         showMentor(mentor);
 
-        startScreen.classList.add("hidden");
+        startScreen?.classList.add("hidden");
         mapScreen.classList.add("hidden");
         doc.body.classList.remove("map-open");
         subjectScreen.classList.add("hidden");
@@ -745,7 +745,7 @@ export function createGame(doc, storage) {
         hidePlacementScreens();
         hideFamilyScreen(doc);
         subjectScreen.classList.add("hidden");
-        startScreen.classList.add("hidden");
+        startScreen?.classList.add("hidden");
         gameScreen.classList.add("hidden");
         mapScreen.classList.add("hidden");
         doc.body.classList.remove("map-open");
@@ -774,6 +774,7 @@ export function createGame(doc, storage) {
             return;
         }
         subjectScreen.classList.remove("hidden");
+        paintHome();
         moveFocus(homeTitle);
     }
 
@@ -785,11 +786,46 @@ export function createGame(doc, storage) {
         paintYou();
     }
 
-    function applyRanks() {
-        for (const button of doc.querySelectorAll("#start-screen [data-grade]")) {
-            const grade = Number.parseInt(button.dataset.grade, 10);
-            if (ranks.some((item) => item.grade === grade)) button.textContent = gradeLabel(grade);
+    let homeNext = null;
+    let openWarmup = () => {};
+
+    function paintHome() {
+        const today = todayIso();
+        const placement = loadPlacement(store);
+        const missions = loadMissions(store);
+        const started = playerHasHistory(progress, placement, missions);
+        homeNext = started ? nextPracticeSkill({ skills, progress, today, placement }) : null;
+        const homeMentor = doc.getElementById("home-mentor");
+        if (homeMentor) homeMentor.innerHTML = portrait(cast[0], "home-mentor-title");
+        const speech = doc.getElementById("home-speech");
+        if (speech) speech.textContent = "Hi! Ready to explore?";
+        const label = doc.getElementById("hero-label");
+        const hero = doc.getElementById("btn-hero");
+        if (label && hero) {
+            if (homeNext) {
+                label.textContent = `Continue: ${homeNext.skill.name}`;
+                hero.dataset.skill = homeNext.skill.id;
+                hero.dataset.reason = homeNext.reason;
+            } else {
+                label.textContent = "Start your adventure";
+                delete hero.dataset.skill;
+                delete hero.dataset.reason;
+            }
         }
+        for (const subject of ["numeracy", "literacy"]) {
+            const card = doc.getElementById(subject === "numeracy" ? "land-numeracy" : "land-literacy");
+            if (!card) continue;
+            const snap = landSnapshot(subject, progress, today);
+            const ring = card.querySelector(".ring-value");
+            if (ring) ring.setAttribute("stroke-dasharray", `${snap.percent} 100`);
+            const count = card.querySelector(".ring-count");
+            if (count) count.textContent = `${snap.mastered} of ${snap.total}`;
+            const badge = card.querySelector(".review-badge");
+            if (badge) badge.hidden = !snap.reviewReady;
+        }
+        const more = doc.getElementById("home-more");
+        if (more) more.hidden = !started;
+        paintYou();
     }
 
     function showMeme(message) {
@@ -994,7 +1030,7 @@ export function createGame(doc, storage) {
         const legendNext = doc.getElementById("map-legend-next");
         if (legendNext) legendNext.classList.toggle("hidden", recommended.length === 0);
         if (recommended.length > 0) {
-            doc.getElementById("map-mentor-speech").textContent = "Skills marked as a good next step are a friendly place to grow.";
+            doc.getElementById("map-mentor-speech").textContent = "A good next step is marked.";
         }
         renderSkillMap(doc, {
             subject: mapSubject,
@@ -1029,7 +1065,7 @@ export function createGame(doc, storage) {
         if (extras.view === "list" || extras.view === "world") mapView = extras.view;
         if (extras.year) mapView = "list";
         subjectScreen.classList.add("hidden");
-        startScreen.classList.add("hidden");
+        startScreen?.classList.add("hidden");
         gameScreen.classList.add("hidden");
         paintMap();
         mapScreen.classList.remove("hidden");
@@ -1048,41 +1084,27 @@ export function createGame(doc, storage) {
         mapScreen.classList.add("hidden");
         doc.body.classList.remove("map-open");
         if (mapDetail) mapDetail.textContent = "";
-        if (mapReturn === "grades") {
-            startScreen.classList.remove("hidden");
-            moveFocus(subjectTitle);
-        } else {
-            subjectScreen.classList.remove("hidden");
-            moveFocus(homeTitle);
-        }
+        subjectScreen.classList.remove("hidden");
+        paintHome();
+        moveFocus(homeTitle);
     }
 
     doc.querySelectorAll("#subject-screen button[data-subject]").forEach((button) => {
         button.addEventListener("click", () => {
-            state.subject = button.dataset.subject;
-            subjectTitle.innerText = state.subject.toUpperCase();
-            subjectScreen.classList.add("hidden");
-            startScreen.classList.remove("hidden");
-            moveFocus(subjectTitle);
+            openMap("home", {
+                subject: button.dataset.subject,
+                view: prefersReduce() ? "list" : "world",
+            });
         });
     });
 
-    doc.getElementById("btn-back-subject").addEventListener("click", () => {
-        startScreen.classList.add("hidden");
-        subjectScreen.classList.remove("hidden");
-        moveFocus(homeTitle);
+    doc.getElementById("btn-hero")?.addEventListener("click", () => {
+        if (homeNext) {
+            chooseSkill(homeNext.skill);
+            return;
+        }
+        openWarmup("home", null);
     });
-
-    doc.querySelectorAll("#start-screen .btn-grade").forEach((button) => {
-        button.addEventListener("click", () => {
-            state.grade = Number.parseInt(button.dataset.grade, 10);
-            state.focusSkillId = null;
-            startGame();
-        });
-    });
-
-    doc.getElementById("btn-map").addEventListener("click", () => openMap("home", { view: prefersReduce() ? "list" : "world" }));
-    doc.getElementById("btn-map-grades").addEventListener("click", () => openMap("grades", { view: prefersReduce() ? "list" : "world" }));
     doc.getElementById("btn-look")?.addEventListener("click", () => openStudio("look", "home"));
     doc.getElementById("btn-rewards")?.addEventListener("click", () => openStudio("rewards", "home"));
     doc.getElementById("btn-look-map")?.addEventListener("click", () => openStudio("look", "map"));
@@ -1104,6 +1126,7 @@ export function createGame(doc, storage) {
         gameScreen.classList.add("hidden");
         doc.body.classList.remove("map-open");
         subjectScreen.classList.remove("hidden");
+        paintHome();
         moveFocus(homeTitle);
     });
 
@@ -1127,13 +1150,11 @@ export function createGame(doc, storage) {
         });
     }
 
-    const castNote = doc.getElementById("cast-note");
-    if (castNote) castNote.textContent = castIntro();
-    applyRanks();
     showMentor(cast[0]);
+    paintHome();
 
     function showPracticeScreen() {
-        startScreen.classList.add("hidden");
+        startScreen?.classList.add("hidden");
         mapScreen.classList.add("hidden");
         doc.body.classList.remove("map-open");
         subjectScreen.classList.add("hidden");
@@ -1170,7 +1191,7 @@ export function createGame(doc, storage) {
     doc.addEventListener("keydown", onKeyDown);
     mountMissions(doc, { progress, store, sessionId, bag });
     mountFamily(doc, { storage: store });
-    mountPlacement(doc, {
+    const placementApi = mountPlacement(doc, {
         store,
         progress,
         state,
@@ -1180,10 +1201,14 @@ export function createGame(doc, storage) {
             state.focusSkillId = skill.id;
             startGame();
         },
-        showMap(subject, year, returnTo) {
-            openMap(returnTo === "grades" ? "grades" : "home", { subject, year });
+        showMap(subject, year) {
+            openMap("home", { subject, year });
+        },
+        onHome() {
+            paintHome();
         },
     });
+    openWarmup = placementApi.openWarmup;
 
     return {
         state,

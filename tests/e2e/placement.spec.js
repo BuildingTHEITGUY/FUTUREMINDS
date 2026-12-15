@@ -13,8 +13,7 @@ test('a keyboard warm-up finds a starting point and the map shows it', async ({ 
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  await expect(page.locator('#btn-placement')).toBeFocused();
+  await expect(page.locator('#btn-hero')).toBeFocused();
   await page.keyboard.press('Enter');
 
   await expect(page.locator('#placement-choose-title')).toBeFocused();
@@ -74,7 +73,7 @@ test('a keyboard warm-up finds a starting point and the map shows it', async ({ 
 test('not sure yet moves on without penalty words', async ({ page }) => {
   const assertNoErrors = trackErrors(page);
   await openHome(page);
-  await page.locator('#btn-placement').click();
+  await page.locator('#btn-hero').click();
   await page.locator('#btn-place-numeracy').click();
   await page.locator('#btn-place-middle').click();
   await expect(page.locator('#placement-question')).toBeFocused();
@@ -94,9 +93,13 @@ test('not sure yet moves on without penalty words', async ({ page }) => {
   assertNoErrors();
 });
 
-test('a grown-up can set the year, and grade buttons still start a round', async ({ page }) => {
+test('a grown-up can set the year, and a land still starts a round', async ({ page }) => {
   const assertNoErrors = trackErrors(page);
   await openHome(page);
+  await page.locator('#link-family').click();
+  await page.locator('#family-answer').fill('96');
+  await page.locator('#family-form button[type="submit"]').click();
+  await expect(page.locator('#family-trust')).toHaveText('No ads, no accounts, progress stays on this device.');
   await page.locator('#btn-adult').click();
   const dialog = page.locator('#adult-overlay');
   await expect(dialog).toBeVisible();
@@ -135,28 +138,11 @@ test('a grown-up can set the year, and grade buttons still start a round', async
 
   await page.locator('#btn-map-back').click();
   await expect(page.locator('#subject-screen')).toBeVisible();
-  await page.locator('#subject-screen button[data-subject="numeracy"]').click();
-  await page.locator('#start-screen button[data-grade="3"]').click();
+  await expect(page.locator('#btn-hero')).toContainText('Continue:');
+  await page.locator('#land-numeracy').click();
+  await page.locator('.region-pin[data-region="numeracy-calculate-y1"]').click();
+  await page.locator('#region-skills button[data-skill="num-y1-take-away"]').click();
   await expect(page.locator('#game-screen')).toBeVisible();
-  await expect(page.locator('#options-container .btn-option')).toHaveCount(4);
-  await expect(page.locator('#question-text')).toBeFocused();
-  assertNoErrors();
-});
-
-test('the grade screen can open the warm-up for the subject already chosen', async ({ page }) => {
-  const assertNoErrors = trackErrors(page);
-  await openHome(page);
-  await page.locator('#subject-screen button[data-subject="literacy"]').click();
-  await expect(page.locator('#start-screen button[data-grade="1"]')).toBeVisible();
-  await page.locator('#btn-placement-grades').click();
-  await expect(page.locator('#placement-screen')).toBeVisible();
-  await expect(page.locator('#placement-choose')).toBeHidden();
-  await expect(page.locator('#placement-start-title')).toBeFocused();
-  await expect(page.locator('#placement-kicker')).toHaveText('English grammar');
-  await page.locator('#btn-placement-quit').click();
-  await expect(page.locator('#start-screen')).toBeVisible();
-  await page.locator('#start-screen button[data-grade="2"]').click();
-  await expect(page.locator('#game-screen')).toBeVisible();
-  await expect(page.locator('#game-heading')).toContainText('Grade 2');
+  await expect(page.locator('#game-heading')).toContainText('Year');
   assertNoErrors();
 });

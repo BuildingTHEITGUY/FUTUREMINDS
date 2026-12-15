@@ -170,7 +170,7 @@ describe('worked example on the page', () => {
   it('opens a skill with a stepped example, then a faded practice item and a hint ladder', () => {
     const dom = loadGame();
     const document = dom.window.document;
-    document.getElementById('btn-map').click();
+    document.getElementById('land-numeracy').click();
     document.querySelector('[data-skill="num-y1-take-away"]').click();
     expect(document.getElementById('game-screen').dataset.mode).toBe('example');
     expect(document.getElementById('worked-kicker').textContent).toMatch(/Worked example/);

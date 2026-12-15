@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { skillById } from '../../js/skills.js';
 
 export function trackErrors(page) {
   const errors = [];
@@ -16,12 +17,100 @@ export async function showSkillList(page) {
   await expect(page.locator('#map-board')).toBeVisible();
 }
 
+const ROUND_SKILL = {
+  numeracy: {
+    1: ['numeracy-calculate-y1', 'num-y1-take-away'],
+    2: ['numeracy-number-y2', 'num-y2-steps'],
+    3: ['numeracy-calculate-y3', 'num-y3-signs'],
+    4: ['numeracy-calculate-y4', 'num-y4-share'],
+    5: ['numeracy-calculate-y5', 'num-y5-order'],
+  },
+  literacy: {
+    1: ['literacy-word-y1', 'lit-y1-noun'],
+    2: ['literacy-word-y2', 'lit-y2-adjective'],
+    3: ['literacy-sentence-y3', 'lit-y3-article'],
+    4: ['literacy-sentence-y4', 'lit-y4-pronoun'],
+    5: ['literacy-sentence-y5', 'lit-y5-modal'],
+  },
+};
+
+function ancestorIds(id) {
+  const seen = new Set();
+  const walk = (current) => {
+    for (const pre of skillById(current).prerequisites) {
+      if (seen.has(pre)) continue;
+      seen.add(pre);
+      walk(pre);
+    }
+  };
+  walk(id);
+  return [...seen];
+}
+
 export async function startRound(page, subject, grade) {
+  const pair = ROUND_SKILL[subject]?.[grade];
+  if (!pair) throw new Error(`No round skill for ${subject} year ${grade}`);
+  const [region, skillId] = pair;
   await openHome(page);
-  await page.locator(`#subject-screen button[data-subject="${subject}"]`).click();
-  await expect(page.locator('#start-screen')).toBeVisible();
-  await expect(page.locator('#subject-title')).toHaveText(subject.toUpperCase());
-  await page.locator(`#start-screen button[data-grade="${grade}"]`).click();
+  await page.evaluate(({ id, prereqs }) => {
+    const iso = (date) => {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
+    const now = new Date();
+    const today = iso(now);
+    const due = new Date(now);
+    due.setDate(due.getDate() + 40);
+    let progress = { version: 1, bagMigrated: true, placementYears: {}, skills: {} };
+    try {
+      const raw = localStorage.getItem('futureminds.progress.v1');
+      if (raw) progress = JSON.parse(raw);
+    } catch {
+      progress = { version: 1, bagMigrated: true, placementYears: {}, skills: {} };
+    }
+    if (!progress.skills || typeof progress.skills !== 'object') progress.skills = {};
+    const record = {
+      credits: [
+        { session: 'round-a', day: '2020-01-01' },
+        { session: 'round-b', day: '2020-01-02' },
+        { session: 'round-c', day: '2020-01-03' },
+      ],
+      masteredOn: '2020-01-03',
+      intervalDays: 60,
+      dueOn: iso(due),
+    };
+    for (const pre of prereqs) progress.skills[pre] = record;
+    localStorage.setItem('futureminds.progress.v1', JSON.stringify(progress));
+    let hints = { version: 1, skills: {} };
+    try {
+      const raw = localStorage.getItem('futureminds.hints.v1');
+      if (raw) hints = JSON.parse(raw);
+    } catch {
+      hints = { version: 1, skills: {} };
+    }
+    if (!hints.skills || typeof hints.skills !== 'object') hints.skills = {};
+    hints.version = 1;
+    hints.skills[id] = {
+      hintCount: 0,
+      maxLevel: 0,
+      exampleOn: today,
+      phase: 'independent',
+      hidden: 0,
+    };
+    localStorage.setItem('futureminds.hints.v1', JSON.stringify(hints));
+  }, { id: skillId, prereqs: ancestorIds(skillId) });
+  await page.reload();
+  await page.locator(`#land-${subject}`).click();
+  await expect(page.locator('#map-screen')).toBeVisible();
+  const listFirst = (await page.locator('#view-list').getAttribute('aria-pressed')) === 'true';
+  if (listFirst) {
+    await page.locator(`#map-board button[data-skill="${skillId}"]`).click();
+  } else {
+    await page.locator(`.region-pin[data-region="${region}"]`).click();
+    await page.locator(`#region-skills button[data-skill="${skillId}"]`).click();
+  }
   await expect(page.locator('#game-screen')).toBeVisible();
   await expect(page.locator('#question-text')).not.toHaveText('Loading question...');
   await expect(page.locator('#options-container .btn-option')).toHaveCount(4);
@@ -121,9 +210,19 @@ export async function answerPlacementCorrectly(page) {
   }).not.toBe('');
 }
 
+export async function resetDevice(page) {
+  await page.evaluate(() => {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('futureminds.')) localStorage.removeItem(key);
+    }
+  });
+  await page.reload();
+}
+
 export async function finishPlacementPerfect(page) {
   await openHome(page);
-  await page.locator('#btn-placement').click();
+  await resetDevice(page);
+  await page.locator('#btn-hero').click();
   await page.locator('#btn-place-numeracy').click();
   await page.locator('#btn-place-middle').click();
   await expect(page.locator('#placement-question')).toBeFocused();

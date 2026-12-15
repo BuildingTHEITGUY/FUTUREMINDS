@@ -59,7 +59,7 @@ test('a child finishes a mission by keyboard and sees a character badge', async 
   expect(saved.progress.skills['num-y1-take-away'].credits.length).toBeGreaterThan(0);
 
   await page.locator('#btn-missions-back').click();
-  await page.locator('#btn-map').click();
+  await page.locator('#land-numeracy').click();
   await expect(page.locator('#map-screen')).toBeVisible();
   await expect(page.locator('#map-badges [data-virtue="curiosity"]')).toHaveAttribute('data-earned', 'true');
   await expect(page.locator('#map-badges [data-virtue="kindness"]')).toHaveAttribute('data-earned', 'false');
@@ -68,6 +68,21 @@ test('a child finishes a mission by keyboard and sees a character badge', async 
 
 test('the mission list shows every mentor before a badge is earned', async ({ page }) => {
   const assertNoErrors = trackErrors(page);
+  await page.addInitScript(() => {
+    localStorage.setItem('futureminds.progress.v1', JSON.stringify({
+      version: 1,
+      bagMigrated: true,
+      placementYears: {},
+      skills: {
+        'num-y1-take-away': {
+          credits: [{ session: 'started', day: '2026-01-01' }],
+          masteredOn: null,
+          intervalDays: 1,
+          dueOn: null,
+        },
+      },
+    }));
+  });
   await openHome(page);
   await page.locator('#btn-missions').click();
   await expect(page.getByRole('heading', { level: 1, name: 'Leader missions' })).toBeVisible();

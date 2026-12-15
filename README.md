@@ -1,6 +1,6 @@
 # Future Minds
 
-Future Minds is a gamified maths and English grammar game for kids, from Year 1 through Year 8. Pick a path and a grade for a quick start, or open the skill map and choose a skill:
+Future Minds is a gamified maths and English grammar game for kids, from Year 1 through Year 8. Home offers one start button and two lands, Number Wilds and Grammar Coast. Each land opens the adventure map for that subject:
 
 - **Numeracy** — word problems, patterns, operators, and order of operations, then fractions, decimals, percentages, ratio, negative numbers, and simple algebra
 - **Literacy** — English grammar and vocabulary, graded to follow UK National Curriculum Appendix 2 from Year 1 to Year 6, with the subjunctive practised in Year 8
@@ -11,7 +11,7 @@ The game is static files: `index.html`, `style.css`, and the modules under `js/`
 
 Leader missions are short stories with the same mentors. A child answers a few real questions from the skill banks, then makes a values choice that often has more than one good answer. Finishing a mission earns a character badge. Mission progress is stored separately from skill progress.
 
-Question generators live in `js/questions/` (one file per subject, with the English bank split by grade under `js/questions/english/`). Years 6 to 8 add starter banks for fractions, decimals, percentages, ratio, negative numbers, algebra, and later grammar. `js/skills.js` is the skill graph: each skill has an id, a strand, a year, a kid-friendly name, its prerequisites, and the questions that practise it. `js/game.js` holds the round. `js/bag.js` walks a pool in a shuffled order and saves the place in `localStorage`, so a question is not repeated until every other question in that pool has been seen, including after the page is closed. A grade quick start keeps that whole-year bag until a skill in the year is mastered. Practising one skill from the map uses a bag for that skill. `js/mastery.js` stores per-skill evidence. `js/schedule.js` mixes frontier skills with spaced review. `js/scoring.js` decides what a right or wrong answer does. Mentors, grade titles, and celebration lines live in `js/cast.js`.
+Question generators live in `js/questions/` (one file per subject, with the English bank split by grade under `js/questions/english/`). Years 6 to 8 add starter banks for fractions, decimals, percentages, ratio, negative numbers, algebra, and later grammar. `js/skills.js` is the skill graph: each skill has an id, a strand, a year, a kid-friendly name, its prerequisites, and the questions that practise it. `js/game.js` holds the round. `js/bag.js` walks a pool in a shuffled order and saves the place in `localStorage`, so a question is not repeated until every other question in that pool has been seen, including after the page is closed. Practising one skill from the map uses a bag for that skill. `js/mastery.js` stores per-skill evidence. `js/schedule.js` mixes frontier skills with spaced review. `js/scoring.js` decides what a right or wrong answer does. Mentors and celebration lines live in `js/cast.js`. Headings on a round say Year, matching the map.
 
 ## Mastery
 
@@ -37,15 +37,15 @@ Pins, a cape, a backpack, and map decorations grow from five kinds of effort: sk
 
 ## Find your starting point
 
-The home screen, and each grade screen, offers a short warm-up called Find your starting point. It is separate for numeracy and for English grammar. A mentor asks 8 to 15 questions from the skill banks already in the graph. A correct answer steps up a year or two, and a miss steps down. The steps get smaller as the warm-up goes on, and it stops early once the year settles. There is no score and no hint. "I'm not sure yet" counts the same as a miss, with no penalty words.
+The home button starts a short warm-up on a first visit. It is separate for numeracy and for English grammar. A mentor asks 8 to 15 questions from the skill banks already in the graph. A correct answer steps up a year or two, and a miss steps down. The steps get smaller as the warm-up goes on, and it stops early once the year settles. There is no score and no hint. "I'm not sure yet" counts the same as a miss, with no penalty words.
 
 The result says where the adventure starts and marks those skills on the map as a good next step. Skills from earlier years are saved as mastered, with a review due the next day. That is the short end of the normal review ladder, so spaced review still checks them, and the first session can begin at the new year instead of a pile of catch-up. Skills in the placed year stay ready to learn. A later warm-up never removes credit a child has already earned. It can move the suggested start up or down.
 
-The latest start for each subject is also kept on the progress record as `placementYears`, so the map does not open much later years until the child has a real first try at the placed year. The warm-up itself is stored under `futureminds.placement.v1`. Older `futureminds.progress.v1` saves still load. A grown-up can set a year from "Grown-ups: set a starting year" after answering 12 × 8. The grade buttons still start a round.
+The latest start for each subject is also kept on the progress record as `placementYears`, so the map does not open much later years until the child has a real first try at the placed year. The warm-up itself is stored under `futureminds.placement.v1`. Older `futureminds.progress.v1` saves still load. A grown-up sets a year from For grown-ups, after answering 12 × 8, then Set a starting year. A child who already has a next skill sees Continue on the home button. Number Wilds and Grammar Coast open the adventure map.
 
 ## For grown-ups
 
-Home has a small "For grown-ups" link. It asks the same 12 × 8 question as the starting-year check. That question is not a security lock. Anyone who can answer it can open the page. Say so on the page.
+The header has a small "For grown-ups" link. It asks the same 12 × 8 question as the starting-year check. The parent page also says: no ads, no accounts, progress stays on this device. The dedication lives there too. That question is not a security lock. Anyone who can answer it can open the page. Say so on the page.
 
 The page reads what this browser already stored. It does not add an account, a server, or analytics. A session count goes up by one each time the page loads, kept per day under `futureminds.visits.v1`. Nothing else is timed.
 
@@ -59,11 +59,11 @@ Export copies every `futureminds.` key into a JSON file on the device. Import re
 
 The mentors are original characters for children about 5 to 13, including classrooms in the UAE and elsewhere. Each one has a name, a short personality, and a leadership value: curiosity, kindness, courage, perseverance, honesty, responsibility, and teamwork. Portraits are original SVG drawn in `js/cast.js`. Add a mentor by adding one object to `cast`. Grade titles run Spark, Helper, Builder, Guide, and Beacon. Celebration lines praise effort and strategy.
 
-`js/ip-denylist.js` is the list of borrowed names and phrases that must not come back. Add a lowercase phrase to `bannedTerms` to extend it. `npm test` scans the repository and fails if any phrase shows up outside that file.
+`js/ip-denylist.js` is the list of borrowed names and phrases that must not come back. Add a lowercase phrase to `bannedTerms` to extend it. `npm test` scans the repository and fails if any phrase shows up outside that file. Rank titles Spark, Helper, Builder, Guide, and Beacon stay in the cast module. The child-facing screens say Year.
 
 ## Leader missions
 
-From the home screen, Leader missions opens one story for each mentor. Each story has 3 to 5 steps across Years 1 to 8. A question step practises a skill from `js/skills.js`, using that skill's existing questions, the hint-and-retry flow, and the same first-try mastery rule. A choice step asks what the child would do. Those choices are not marked right or wrong. A short note then talks through the choice. Points still show during the mission. A careful first try scores more than a second try, just as in a normal round.
+Once a child has started, the home screen shows Leader missions. That opens one story for each mentor. Each story has 3 to 5 steps across Years 1 to 8. A question step practises a skill from `js/skills.js`, using that skill's existing questions, the hint-and-retry flow, and the same first-try mastery rule. A choice step asks what the child would do. Those choices are not marked right or wrong. A short note then talks through the choice. Points still show during the mission. A careful first try scores more than a second try, just as in a normal round.
 
 Finishing a mission earns one character badge for that mentor's virtue: curiosity, kindness, courage, perseverance, honesty, responsibility, or teamwork. The badge text praises effort, a strategy, or a kind choice. Earned badges show on the mission screen and on the skill map. Playing the mission again does not take the badge away.
 

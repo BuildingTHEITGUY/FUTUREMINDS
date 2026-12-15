@@ -3,7 +3,6 @@ import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 import {
   cast,
-  castIntro,
   cheers,
   defaultCheer,
   gradeLabel,
@@ -13,6 +12,7 @@ import {
   valueLine,
 } from '../../js/cast.js';
 import { violationsIn } from '../../js/ip-denylist.js';
+import { todayIso } from '../../js/mastery.js';
 import { loadGame } from '../helpers/game.js';
 
 const HAIR = ['long', 'short', 'hijab', 'curly', 'bob', 'coils', 'braid'];
@@ -78,24 +78,43 @@ describe('cast', () => {
 
   it('keeps the first paint of the page in step with the cast module', () => {
     const html = fs.readFileSync('index.html', 'utf8');
-    expect(html).toContain(castIntro());
     expect(html).toContain(cast[0].name);
     expect(html).toContain(cast[0].speech);
     expect(html).toContain(valueLine(cast[0]));
     expect(html).toContain(defaultCheer);
-    for (const rank of ranks) expect(html).toContain(gradeLabel(rank.grade));
+    expect(html).toContain('Hi! Ready to explore?');
+    expect(html).not.toContain(gradeLabel(1));
   });
 
   it('shows a named portrait in a round and a cheer from the cast', () => {
-    const dom = loadGame();
+    const storage = {
+      data: {
+        'futureminds.hints.v1': JSON.stringify({
+          version: 1,
+          skills: {
+            'num-y1-take-away': {
+              hintCount: 0,
+              maxLevel: 0,
+              exampleOn: todayIso(),
+              phase: 'independent',
+              hidden: 0,
+            },
+          },
+        }),
+      },
+      getItem(key) {
+        return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null;
+      },
+      setItem(key, value) {
+        this.data[key] = String(value);
+      },
+    };
+    const dom = loadGame(storage);
     const document = dom.window.document;
-    for (const rank of ranks) {
-      expect(document.querySelector(`#start-screen button[data-grade="${rank.grade}"]`).textContent).toBe(gradeLabel(rank.grade));
-    }
-    expect(document.getElementById('cast-note').textContent).toBe(castIntro());
+    expect(document.getElementById('home-speech').textContent).toBe('Hi! Ready to explore?');
 
-    document.querySelector('#subject-screen button[data-subject="numeracy"]').click();
-    document.querySelector('#start-screen button[data-grade="1"]').click();
+    document.getElementById('land-numeracy').click();
+    document.querySelector('#map-board button[data-skill="num-y1-take-away"]').click();
     const name = document.getElementById('mentor-name').textContent;
     const person = cast.find((item) => item.name === name);
     expect(person).toBeTruthy();

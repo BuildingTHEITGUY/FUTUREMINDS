@@ -315,6 +315,7 @@ export function mountPlacement(doc, hooks) {
         if (timer && view) view.clearTimeout(timer);
         busy = false;
         showScreen("subject-screen");
+        hooks.onHome?.();
         moveFocus(doc.getElementById("home-title"));
         publish();
     }
@@ -325,13 +326,9 @@ export function mountPlacement(doc, hooks) {
         busy = false;
         question = null;
         session = null;
-        if (origin === "grades") {
-            showScreen("start-screen");
-            moveFocus(doc.getElementById("subject-title"));
-        } else {
-            showScreen("subject-screen");
-            moveFocus(doc.getElementById("home-title"));
-        }
+        showScreen("subject-screen");
+        hooks.onHome?.();
+        moveFocus(doc.getElementById("home-title"));
         publish();
     }
 
@@ -412,8 +409,8 @@ export function mountPlacement(doc, hooks) {
     paintInvite();
     publish();
 
-    doc.getElementById("btn-placement").addEventListener("click", () => openWarmup("home", null));
-    doc.getElementById("btn-placement-grades").addEventListener("click", () => openWarmup("grades", state.subject));
+    doc.getElementById("btn-placement")?.addEventListener("click", () => openWarmup("home", null));
+    doc.getElementById("btn-placement-grades")?.addEventListener("click", () => openWarmup("grades", state.subject));
     laterButton?.addEventListener("click", () => {
         markIntroSeen(store);
         paintInvite();
@@ -450,10 +447,10 @@ export function mountPlacement(doc, hooks) {
         hooks.beginPractice(placed.next[0]);
     });
     doc.getElementById("btn-placement-home").addEventListener("click", () => goHome());
-    doc.getElementById("btn-placement-adult").addEventListener("click", () => openAdult(subject, "btn-placement-adult"));
+    doc.getElementById("btn-placement-adult")?.addEventListener("click", () => openAdult(subject, "btn-placement-adult"));
 
-    doc.getElementById("btn-adult").addEventListener("click", () => openAdult(null, "btn-adult"));
-    doc.getElementById("btn-adult-grades").addEventListener("click", () => openAdult(state.subject, "btn-adult-grades"));
+    doc.getElementById("btn-adult")?.addEventListener("click", () => openAdult(null, "btn-adult"));
+    doc.getElementById("btn-adult-grades")?.addEventListener("click", () => openAdult(state.subject, "btn-adult-grades"));
     doc.getElementById("btn-adult-cancel").addEventListener("click", () => {
         closeAdult(doc.getElementById(adultReturnId));
     });
@@ -499,4 +496,6 @@ export function mountPlacement(doc, hooks) {
         event.preventDefault();
         respond({ choice: button.dataset.choice });
     });
+
+    return { openWarmup };
 }

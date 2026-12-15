@@ -243,7 +243,7 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
     function openList() {
         token += 1;
         subjectScreen.classList.add("hidden");
-        startScreen.classList.add("hidden");
+        startScreen?.classList.add("hidden");
         gameScreen.classList.add("hidden");
         mapScreen.classList.add("hidden");
         doc.getElementById("look-screen")?.classList.add("hidden");
