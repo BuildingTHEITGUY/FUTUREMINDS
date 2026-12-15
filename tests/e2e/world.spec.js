@@ -39,8 +39,8 @@ const SAVED_PLAYER = {
 test('the adventure map is keyboard navigable and does not lock a skill', async ({ page }) => {
   const assertNoErrors = trackErrors(page);
   await openHome(page);
-  await page.locator('#btn-map').click();
-  await expect(page.locator('#world-title')).toHaveText('Number wilds');
+  await page.locator('#land-numeracy').click();
+  await expect(page.locator('#world-title')).toHaveText('Number Wilds');
   await expect(page.locator('.strand-head', { hasText: 'Fractions' })).toBeVisible();
   await expect(page.locator('.world-sky line').first()).toBeVisible();
 
@@ -70,7 +70,7 @@ test('reduced motion opens the skill list, and the list still waits on earlier s
   const assertNoErrors = trackErrors(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openHome(page);
-  await page.locator('#btn-map').click();
+  await page.locator('#land-numeracy').click();
   await expect(page.locator('#view-list')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#world-wrap')).toBeHidden();
   await expect(page.locator('#map-board button[data-status="locked"]').first()).toHaveAttribute('aria-disabled', 'true');
@@ -82,6 +82,21 @@ test('reduced motion opens the skill list, and the list still waits on earlier s
 
 test('a child can build an inclusive look and see it beside a mentor', async ({ page }) => {
   const assertNoErrors = trackErrors(page);
+  await page.addInitScript(() => {
+    localStorage.setItem('futureminds.progress.v1', JSON.stringify({
+      version: 1,
+      bagMigrated: true,
+      placementYears: {},
+      skills: {
+        'num-y1-take-away': {
+          credits: [{ session: 'look', day: '2026-01-01' }],
+          masteredOn: null,
+          intervalDays: 1,
+          dueOn: null,
+        },
+      },
+    }));
+  });
   await openHome(page);
   await page.locator('#btn-look').click();
   await expect(page.locator('#look-title')).toBeFocused();
@@ -138,7 +153,7 @@ test('existing practice backfills white-hat rewards the child can show or hide',
   await page.locator('#btn-rewards').click();
   await expect(page.locator('#decor-map-sprouts')).not.toBeChecked();
   await page.locator('#btn-rewards-back').click();
-  await page.locator('#btn-map').click();
+  await page.locator('#land-numeracy').click();
   await expect(page.locator('.world-sky [data-decor="map-sprouts"]')).toHaveCount(0);
   await page.locator('#btn-rewards-map').click();
   await page.locator('#decor-map-sprouts').check();

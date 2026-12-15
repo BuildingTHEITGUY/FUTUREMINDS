@@ -200,18 +200,18 @@ describe('schedule', () => {
   });
 });
 
-describe('map and grade start', () => {
-  it('keeps the grade 1 heading and opens the map without starting a locked skill', () => {
+describe('map and year start', () => {
+  it('keeps the year 1 heading and opens the map without starting a locked skill', () => {
     const dom = loadGame();
     const document = dom.window.document;
-    document.querySelector('#subject-screen button[data-subject="numeracy"]').click();
-    document.querySelector('#start-screen button[data-grade="1"]').click();
-    expect(document.getElementById('game-heading').innerText).toBe('Numeracy · Grade 1');
+    document.getElementById('land-numeracy').click();
+    document.querySelector('#map-board button[data-skill="num-y1-take-away"]').click();
+    expect(document.getElementById('game-heading').innerText).toBe('Numeracy · Year 1');
     expect(document.getElementById('skill-label').textContent).toBe('Skill: Take away');
     expect(document.getElementById('mentor-speech').textContent.length).toBeGreaterThan(0);
 
     document.getElementById('btn-quit').click();
-    document.getElementById('btn-map').click();
+    document.getElementById('land-numeracy').click();
     const board = document.getElementById('map-board');
     expect(document.getElementById('map-screen').classList.contains('hidden')).toBe(false);
     expect(board.textContent).toContain('Year 8');

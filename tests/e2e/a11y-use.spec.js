@@ -21,6 +21,8 @@ function contrastRatio(foreground, background) {
 
 async function expectRoomyTargets(page, selector) {
   const boxes = await page.locator(selector).evaluateAll((elements) => elements.filter((element) => {
+    if (element.closest('[hidden], .hidden')) return false;
+    if (element.getClientRects().length === 0) return false;
     const style = getComputedStyle(element);
     return style.display !== 'none' && style.visibility !== 'hidden';
   }).map((element) => {
@@ -43,8 +45,8 @@ test('home is in English, with landmarks, a focus ring, and no third-party fonts
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('main')).toHaveCount(1);
-  await expect(page.getByRole('navigation', { name: 'Choose a subject' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1, name: 'FUTURE MINDS' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Choose a land' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Future Minds' })).toBeVisible();
 
   const titleColor = await page.locator('#home-title').evaluate((element) => getComputedStyle(element).color);
   expect(titleColor).toBe('rgb(255, 255, 255)');
@@ -59,7 +61,8 @@ test('home is in English, with landmarks, a focus ring, and no third-party fonts
   expect(skipOutline.width).toBeGreaterThanOrEqual(2);
 
   await page.keyboard.press('Tab');
-  const subject = page.locator('#subject-screen button[data-subject="numeracy"]');
+  await page.keyboard.press('Tab');
+  const subject = page.locator('#btn-hero');
   await expect(subject).toBeFocused();
   const buttonOutline = await subject.evaluate((element) => {
     const style = getComputedStyle(element);
@@ -83,19 +86,22 @@ test('home is in English, with landmarks, a focus ring, and no third-party fonts
   assertNoErrors();
 });
 
-test('grade buttons and answer keys are large enough to tap', async ({ page }) => {
+test('the home button, land cards, and answer keys are large enough to tap', async ({ page }) => {
   const assertNoErrors = trackErrors(page);
   await openHome(page);
   await page.keyboard.press('1');
   await expect(page.locator('#game-screen')).toBeHidden();
 
-  await page.locator('#subject-screen button[data-subject="literacy"]').click();
-  await expect(page.locator('#subject-title')).toBeFocused();
-  await expectRoomyTargets(page, '#start-screen button');
+  const hero = await page.locator('#btn-hero').boundingBox();
+  expect(hero.height).toBeGreaterThanOrEqual(72);
+  await expectRoomyTargets(page, '#subject-screen button');
+
+  await page.locator('#land-literacy').click();
+  await expect(page.locator('#map-title')).toBeFocused();
 
   await startRound(page, 'numeracy', '1');
   await expect(page.locator('#question-text')).toBeFocused();
-  await expect(page.locator('#game-heading')).toHaveText('Numeracy · Grade 1');
+  await expect(page.locator('#game-heading')).toHaveText('Numeracy · Year 1');
   await expectRoomyTargets(page, '#game-screen button');
   const shortcuts = await page.locator('.btn-option').evaluateAll((buttons) => buttons.map((button) => button.getAttribute('aria-keyshortcuts')));
   expect(shortcuts).toEqual(['1', '2', '3', '4']);

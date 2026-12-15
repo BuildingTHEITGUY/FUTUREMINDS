@@ -2,7 +2,7 @@ import { cast, portrait, valueLine } from "./cast.js";
 import { isNearly, progressPhrase, skillStatus, statusLabel } from "./mastery.js";
 import { skillById, skills, strandLabel, STRANDS } from "./skills.js";
 
-const GUIDE = "On the adventure map, every place can be opened and any skill can be chosen. The skill list still shows which skills come first. A skill grows from careful first tries on different days.";
+const GUIDE = "Hi! Pick a place to grow.";
 
 function detailFor(skill, progress, today) {
     const status = skillStatus(skill, progress, today, skills);

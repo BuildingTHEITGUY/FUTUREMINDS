@@ -206,7 +206,7 @@ function paintMap(doc, ctx) {
     const title = el(doc, "h2", "world-title");
     title.id = "world-title";
     title.tabIndex = -1;
-    title.textContent = ctx.subject === "literacy" ? "Grammar coast" : "Number wilds";
+    title.textContent = ctx.subject === "literacy" ? "Grammar Coast" : "Number Wilds";
     host.append(title);
 
     const grid = el(doc, "div", "world-grid");
@@ -286,8 +286,8 @@ function paintMap(doc, ctx) {
     const help = doc.getElementById("world-help");
     if (help) {
         help.textContent = ctx.subject === "literacy"
-            ? "Grammar coast. Arrow keys move between places. Enter opens a place. You can choose any skill inside."
-            : "Number wilds. Arrow keys move between places. Enter opens a place. You can choose any skill inside.";
+            ? "Grammar Coast. Arrow keys move. Enter opens a place."
+            : "Number Wilds. Arrow keys move. Enter opens a place.";
     }
 }
 

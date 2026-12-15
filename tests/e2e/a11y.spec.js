@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { HANDS_ON_TYPES } from '../../js/items/registry.js';
 import { demoSpec } from '../../js/questions/hands-on/pools.js';
-import { finishMissionWithKeyboard, finishPlacementPerfect, openHome, openMission, playUntil, seedFamily, showSkillList, startRound, trackErrors } from './helpers.js';
+import { finishMissionWithKeyboard, finishPlacementPerfect, openHome, openMission, playUntil, resetDevice, seedFamily, showSkillList, startRound, trackErrors } from './helpers.js';
 
 // WCAG 2.2 Level A and AA. Findings are written to a11y-report/violations.json.
 // Definite violations fail the run when A11Y_ENFORCE=1, which CI sets.
@@ -20,10 +20,11 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
     await openHome(page);
   }));
 
-  findings.push(await scan(page, 'grade-screen', async () => {
+  findings.push(await scan(page, 'grammar-coast', async () => {
     await openHome(page);
-    await page.locator('#subject-screen button[data-subject="numeracy"]').click();
-    await expect(page.locator('#start-screen')).toBeVisible();
+    await page.locator('#land-literacy').click();
+    await expect(page.locator('#world-title')).toHaveText('Grammar Coast');
+    await expect(page.locator('.region-pin').first()).toBeVisible();
   }));
 
   findings.push(await scan(page, 'numeracy-grade-1-question', async () => {
@@ -61,7 +62,7 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
 
   findings.push(await scan(page, 'adventure-map', async () => {
     await openHome(page);
-    await page.locator('#btn-map').click();
+    await page.locator('#land-numeracy').click();
     await expect(page.locator('#view-world')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.region-pin').first()).toBeVisible();
     await expect(page.locator('.world-sky line').first()).toBeVisible();
@@ -69,7 +70,7 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
 
   findings.push(await scan(page, 'region-panel', async () => {
     await openHome(page);
-    await page.locator('#btn-map').click();
+    await page.locator('#land-numeracy').click();
     await page.locator('.region-pin[data-region="numeracy-number-y1"]').click();
     await expect(page.locator('#region-panel-title')).toBeFocused();
     await expect(page.locator('#region-skills button').first()).toBeVisible();
@@ -77,7 +78,7 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
 
   findings.push(await scan(page, 'skill-map', async () => {
     await openHome(page);
-    await page.locator('#btn-map').click();
+    await page.locator('#land-numeracy').click();
     await showSkillList(page);
     await expect(page.locator('#map-screen')).toBeVisible();
     await expect(page.locator('#map-board button[data-status="learning"]').first()).toBeVisible();
@@ -134,7 +135,9 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
 
   findings.push(await scan(page, 'worked-example', async () => {
     await openHome(page);
-    await page.locator('#btn-map').click();
+    await page.evaluate(() => localStorage.removeItem('futureminds.hints.v1'));
+    await page.reload();
+    await page.locator('#land-numeracy').click();
     await showSkillList(page);
     await page.locator('#map-board button[data-skill="num-y1-take-away"]').click();
     await expect(page.locator('#game-screen')).toHaveAttribute('data-mode', 'example');
@@ -146,8 +149,9 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
 
   findings.push(await scan(page, 'faded-step', async () => {
     await openHome(page);
-    await page.locator('#btn-map').click();
-    await page.locator('#map-literacy').click();
+    await page.evaluate(() => localStorage.removeItem('futureminds.hints.v1'));
+    await page.reload();
+    await page.locator('#land-literacy').click();
     await showSkillList(page);
     await page.locator('#map-board button[data-skill="lit-y1-noun"]').evaluate((node) => node.click());
     await expect(page.locator('#game-screen')).toHaveAttribute('data-mode', 'example');
@@ -179,13 +183,15 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
 
   findings.push(await scan(page, 'placement-choose', async () => {
     await openHome(page);
-    await page.locator('#btn-placement').click();
+    await resetDevice(page);
+    await page.locator('#btn-hero').click();
     await expect(page.locator('#placement-choose-title')).toBeVisible();
   }));
 
   findings.push(await scan(page, 'placement-start', async () => {
     await openHome(page);
-    await page.locator('#btn-placement').click();
+    await resetDevice(page);
+    await page.locator('#btn-hero').click();
     await page.locator('#btn-place-numeracy').click();
     await expect(page.locator('#placement-start-title')).toBeVisible();
     await expect(page.locator('#placement-years button')).toHaveCount(8);
@@ -193,7 +199,8 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
 
   findings.push(await scan(page, 'placement-question', async () => {
     await openHome(page);
-    await page.locator('#btn-placement').click();
+    await resetDevice(page);
+    await page.locator('#btn-hero').click();
     await page.locator('#btn-place-numeracy').click();
     await page.locator('#btn-place-middle').click();
     await expect(page.locator('#placement-question')).toBeFocused();
@@ -207,6 +214,10 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
 
   findings.push(await scan(page, 'adult-gate', async () => {
     await openHome(page);
+    await page.locator('#link-family').click();
+    await page.locator('#family-answer').fill('96');
+    await page.locator('#family-form button[type="submit"]').click();
+    await expect(page.locator('#family-screen')).toBeVisible();
     await page.locator('#btn-adult').click();
     await expect(page.locator('#adult-overlay')).toBeVisible();
     await expect(page.locator('#adult-answer')).toBeFocused();
@@ -214,6 +225,9 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
 
   findings.push(await scan(page, 'adult-years', async () => {
     await openHome(page);
+    await page.locator('#link-family').click();
+    await page.locator('#family-answer').fill('96');
+    await page.locator('#family-form button[type="submit"]').click();
     await page.locator('#btn-adult').click();
     await page.locator('#adult-answer').fill('96');
     await page.locator('#adult-form button[type="submit"]').click();

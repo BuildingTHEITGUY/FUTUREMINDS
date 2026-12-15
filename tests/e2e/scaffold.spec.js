@@ -7,8 +7,7 @@ test.beforeEach(async ({ page }) => {
 
 async function openSkill(page, skillId, subject = 'numeracy') {
   await openHome(page);
-  await page.locator('#btn-map').click();
-  if (subject === 'literacy') await page.locator('#map-literacy').click();
+  await page.locator(`#land-${subject}`).click();
   await showSkillList(page);
   const skill = page.locator(`#map-board button[data-skill="${skillId}"]`);
   await skill.scrollIntoViewIfNeeded();

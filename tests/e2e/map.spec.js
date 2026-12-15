@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 test('the skill map shows every year and starts an open skill', async ({ page }) => {
   const assertNoErrors = trackErrors(page);
   await openHome(page);
-  await page.locator('#btn-map').click();
+  await page.locator('#land-numeracy').click();
   await expect(page.locator('#map-screen')).toBeVisible();
   await expect(page.locator('.region-pin').first()).toBeVisible();
   await showSkillList(page);
@@ -47,11 +47,10 @@ test('the skill map shows every year and starts an open skill', async ({ page })
   assertNoErrors();
 });
 
-test('literacy on the map includes later grammar and the grade screen can open it', async ({ page }) => {
+test('Grammar Coast opens later grammar on the literacy map', async ({ page }) => {
   const assertNoErrors = trackErrors(page);
   await openHome(page);
-  await page.locator('#subject-screen button[data-subject="literacy"]').click();
-  await page.locator('#btn-map-grades').click();
+  await page.locator('#land-literacy').click();
   await expect(page.locator('#map-screen')).toBeVisible();
   await showSkillList(page);
   await expect(page.locator('#map-literacy')).toHaveAttribute('aria-pressed', 'true');
@@ -62,7 +61,7 @@ test('literacy on the map includes later grammar and the grade screen can open i
   await expect(page.locator('#map-board')).toContainText('The subjunctive');
 
   await page.locator('#btn-map-back').click();
-  await expect(page.locator('#start-screen')).toBeVisible();
+  await expect(page.locator('#subject-screen')).toBeVisible();
   await expect(page.locator('#map-screen')).toBeHidden();
   assertNoErrors();
 });
