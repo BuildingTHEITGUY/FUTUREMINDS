@@ -134,6 +134,72 @@ export async function finishPlacementPerfect(page) {
   await expect(page.locator('#placement-result')).toBeVisible();
 }
 
+export async function seedFamily(page) {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('futureminds.family.seeded') === '1') return;
+    sessionStorage.setItem('futureminds.family.seeded', '1');
+    const iso = (offset) => {
+      const date = new Date();
+      date.setDate(date.getDate() + offset);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
+    const days = [-4, -3, -2].map(iso);
+    localStorage.setItem('futureminds.progress.v1', JSON.stringify({
+      version: 1,
+      bagMigrated: true,
+      placementYears: { numeracy: 2 },
+      skills: {
+        'num-y1-take-away': {
+          credits: days.map((day, index) => ({ session: `seed-${index}`, day })),
+          masteredOn: days[2],
+          intervalDays: 1,
+          dueOn: iso(0),
+        },
+        'lit-y1-noun': {
+          credits: [{ session: 'noun-1', day: days[0] }],
+          masteredOn: null,
+          intervalDays: 1,
+          dueOn: null,
+        },
+      },
+    }));
+    localStorage.setItem('futureminds.hints.v1', JSON.stringify({
+      version: 1,
+      skills: {
+        'num-y1-take-away': { hintCount: 4, maxLevel: 3, exampleOn: days[1], phase: 'independent', hidden: 0 },
+        'lit-y1-noun': { hintCount: 1, maxLevel: 1, exampleOn: null, phase: 'independent', hidden: 0 },
+      },
+    }));
+    localStorage.setItem('futureminds.placement.v1', JSON.stringify({
+      version: 1,
+      introSeen: true,
+      subjects: { numeracy: { placedYear: 2, source: 'warmup', startYear: 4, takenOn: days[2] } },
+    }));
+    localStorage.setItem('futureminds.missions.v1', JSON.stringify({
+      version: 1,
+      completed: { 'noor-notice': { on: days[1], choices: [{ step: 3, choiceId: 'look' }] } },
+      badges: { curiosity: { on: days[1], missionId: 'noor-notice' } },
+    }));
+    localStorage.setItem('futureminds.visits.v1', JSON.stringify({
+      version: 1,
+      days: { [iso(0)]: 1, [iso(-1)]: 2 },
+    }));
+  });
+}
+
+export async function openFamily(page) {
+  await openHome(page);
+  await page.locator('#link-family').click();
+  await expect(page.locator('#family-overlay')).toBeVisible();
+  await page.locator('#family-answer').fill('96');
+  await page.locator('#family-form button[type="submit"]').click();
+  await expect(page.locator('#family-screen')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.activeElement && document.activeElement.id)).toBe('family-title');
+}
+
 export async function answerWrong(page) {
   const correct = await page.evaluate(() => currentState.currentQuestion.correct);
   return clickEnabled(page, (choice) => choice !== String(correct));

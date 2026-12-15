@@ -362,7 +362,7 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
             updateStats();
             return;
         }
-        const outcome = completeMission(record, mission, todayIso());
+        const outcome = completeMission(record, mission, todayIso(), run.choices);
         record = saveMissions(store, record) || record;
         showDone(outcome);
     }

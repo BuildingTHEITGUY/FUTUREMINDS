@@ -117,6 +117,27 @@ export function emptyMissions() {
     return { version: 1, completed: {}, badges: {} };
 }
 
+function cleanChoices(id, value) {
+    const mission = byId.get(id);
+    if (!mission || !Array.isArray(value)) return [];
+    const choices = [];
+    const seen = new Set();
+    for (const entry of value) {
+        if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
+        const stepIndex = entry.step;
+        if (!Number.isInteger(stepIndex) || seen.has(stepIndex)) continue;
+        const step = mission.steps[stepIndex];
+        if (!step || step.type !== "reflect") continue;
+        const choiceId = entry.choiceId;
+        if (typeof choiceId !== "string") continue;
+        if (!(step.choices || []).some((choice) => choice.id === choiceId)) continue;
+        seen.add(stepIndex);
+        choices.push({ step: stepIndex, choiceId });
+    }
+    choices.sort((a, b) => a.step - b.step);
+    return choices;
+}
+
 function cleanCompleted(value) {
     const completed = {};
     if (!value || typeof value !== "object" || Array.isArray(value)) return completed;
@@ -124,7 +145,8 @@ function cleanCompleted(value) {
         if (!ID.test(id)) continue;
         if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
         if (!DAY.test(entry.on)) continue;
-        completed[id] = { on: entry.on };
+        const choices = cleanChoices(id, entry.choices);
+        completed[id] = choices.length ? { on: entry.on, choices } : { on: entry.on };
     }
     return completed;
 }
@@ -197,6 +219,7 @@ export function beginRun(mission) {
         streak: 0,
         currentQuestion: null,
         finished: false,
+        choices: [],
     };
 }
 
@@ -224,6 +247,9 @@ export function submitChoice(run, step, choiceId) {
     run.score += REFLECT_POINTS;
     run.attempt = 0;
     run.currentQuestion = null;
+    if (!Array.isArray(run.choices)) run.choices = [];
+    run.choices = run.choices.filter((item) => item.step !== run.index);
+    run.choices.push({ step: run.index, choiceId: choice.id });
     return {
         reflect: true,
         choiceId: choice.id,
@@ -255,11 +281,13 @@ export function masteryEvent(step, result, sessionId, today) {
     };
 }
 
-export function completeMission(record, mission, today) {
+export function completeMission(record, mission, today, choices) {
     if (!DAY.test(today)) throw new Error(`Bad day ${today}`);
     const badge = badges[mission.virtue];
     if (!badge) throw new Error(`No badge for ${mission.virtue}`);
     if (!record.completed[mission.id]) record.completed[mission.id] = { on: today };
+    const picked = cleanChoices(mission.id, choices);
+    if (picked.length) record.completed[mission.id].choices = picked;
     let awarded = false;
     if (!record.badges[mission.virtue]) {
         record.badges[mission.virtue] = { on: today, missionId: mission.id };
