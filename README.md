@@ -2,8 +2,8 @@
 
 Future Minds is a gamified maths and English grammar game for kids, from Year 1 through Year 8. Home offers one start button and two lands, Number Wilds and Grammar Coast. Each land opens the adventure map for that subject:
 
-- **Numeracy** — word problems, patterns, operators, and order of operations, then fractions, decimals, percentages, ratio, negative numbers, and simple algebra
-- **Literacy** — English grammar and vocabulary, graded to follow UK National Curriculum Appendix 2 from Year 1 to Year 6, with the subjunctive practised in Year 8
+- **Numeracy** — word problems, patterns, operators, and order of operations, then fractions, decimals, percentages, ratio, negative numbers, simple algebra, geometry, measurement, money and time, and data
+- **Literacy** — English grammar and vocabulary, graded to follow UK National Curriculum Appendix 2 from Year 1 to Year 6, with clauses, cohesion, register and concise editing practised through Year 8
 
 The live site is [kids.buildingtheitguy.com](https://kids.buildingtheitguy.com/).
 
@@ -13,7 +13,7 @@ Early readers can tap Listen to hear Noor's greeting, a question, a worked examp
 
 Leader missions are short stories with the same mentors. A child answers a few real questions from the skill banks, then makes a values choice that often has more than one good answer. Finishing a mission earns a character badge. Mission progress is stored separately from skill progress.
 
-Question generators live in `js/questions/` (one file per subject, with the English bank split by grade under `js/questions/english/`). Years 6 to 8 add starter banks for fractions, decimals, percentages, ratio, negative numbers, algebra, and later grammar. `js/skills.js` is the skill graph: each skill has an id, a strand, a year, a kid-friendly name, its prerequisites, and the questions that practise it. `js/game.js` holds the round. `js/bag.js` walks a pool in a shuffled order and saves the place in `localStorage`, so a question is not repeated until every other question in that pool has been seen, including after the page is closed. Practising one skill from the map uses a bag for that skill. `js/mastery.js` stores per-skill evidence. `js/schedule.js` mixes frontier skills with spaced review. `js/scoring.js` decides what a right or wrong answer does. Mentors and celebration lines live in `js/cast.js`. Headings on a round say Year, matching the map.
+Question generators live in `js/questions/` (one file per subject, with the English bank split by grade under `js/questions/english/`). Years 5 to 8 add decimals, percentages, factors, multi-step problems, geometry, measurement, money and time, data, and later grammar. Years 5 to 8 also include typed answers for concise values. The warm-up stays on multiple choice. `js/skills.js` is the skill graph: each skill has an id, a strand, a year, a kid-friendly name, its prerequisites, and the questions that practise it. `js/game.js` holds the round. `js/bag.js` walks a pool in a shuffled order and saves the place in `localStorage`, so a question is not repeated until every other question in that pool has been seen, including after the page is closed. Practising one skill from the map uses a bag for that skill. `js/mastery.js` stores per-skill evidence. `js/schedule.js` mixes frontier skills with spaced review. `js/scoring.js` decides what a right or wrong answer does. Mentors and celebration lines live in `js/cast.js`. Headings on a round say Year, matching the map.
 
 ## Mastery
 
@@ -150,7 +150,7 @@ npx playwright install --with-deps chromium
 
 ### Question rules
 
-Every multiple-choice question has four different choices and one keyed answer. The other three are plausible misses: an off-by-one, the left-to-right total, a near-synonym. Hands-on questions, described below, check the model the child built instead of a list of choices.
+Every multiple-choice question has four different choices and one keyed answer. The other three are plausible misses: an off-by-one, the left-to-right total, a near-synonym. Hands-on questions, described below, check the model the child built instead of a list of choices. A typed answer, used from Year 5, accepts extra spaces, letter case, thousands commas, and decimals such as `.5` for `0.5`. An `accept` list can name other valid forms.
 
 - **Grade 2** still counts in steps of 2, 3, and 4. When the step is 2, the extra choice is the other off-by-one (`2, 4, 6, 8, ?` offers 10, 9, 12, and 11).
 - **Grade 3** deals `+`, `-`, `x`, and `÷` about equally often, and skips equations that two of those solve (`2 [ ? ] 2 = 4`, `4 [ ? ] 2 = 2`).

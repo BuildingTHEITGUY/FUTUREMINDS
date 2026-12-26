@@ -513,9 +513,36 @@ export const upperMathsPools = {
 
 const built = new Map();
 
+const TYPED_EXTRAS = {
+    "fraction-of": [
+        { type: "typed", text: "Type the value of 3/4 of 20.", correct: "15", input: "numeric", hint: "Divide by the bottom number, then multiply by the top number.", explanation: "20 ÷ 4 = 5, then 5 × 3 = 15." },
+        { type: "typed", text: "Type the value of 2/5 of 30.", correct: "12", input: "numeric", hint: "Find one fifth first, then take two of those shares.", explanation: "30 ÷ 5 = 6, then 6 × 2 = 12." },
+    ],
+    decimals: [
+        { type: "typed", text: "Type the value of 1.4 + 0.5.", correct: "1.9", input: "decimal", hint: "Line up the decimal points before you add.", explanation: "1.4 + 0.5 = 1.9." },
+        { type: "typed", text: "Type the digit in the hundredths place in 3.47.", correct: "7", input: "numeric", hint: "The hundredths digit is the second digit after the point.", explanation: "In 3.47 the hundredths digit is 7." },
+    ],
+    percent: [
+        { type: "typed", text: "Type 10% of 90.", correct: "9", input: "numeric", hint: "10% is one tenth of the amount.", explanation: "10% of 90 is 9." },
+        { type: "typed", text: "Type 50% of 36.", correct: "18", input: "numeric", hint: "50% is a half of the amount.", explanation: "Half of 36 is 18." },
+    ],
+    algebra: [
+        { type: "typed", text: "n stands for 4. Type the value of 3n + 2.", correct: "14", input: "numeric", hint: "Replace n with 4, then multiply before you add.", explanation: "3 × 4 = 12, then 12 + 2 = 14." },
+    ],
+    "add-fractions": [
+        { type: "typed", text: "Type 1/4 + 1/4 as a simplified fraction.", correct: "1/2", input: "text", accept: ["2/4"], hint: "The bottoms match, so add the tops and simplify.", explanation: "1/4 + 1/4 = 2/4, which simplifies to 1/2." },
+    ],
+    equations: [
+        { type: "typed", text: "Type n if 3n + 2 = 14.", correct: "4", input: "numeric", hint: "Undo the addition first, then divide.", explanation: "14 - 2 = 12, and 12 ÷ 3 = 4." },
+    ],
+    "percent-share": [
+        { type: "typed", text: "Type the percentage: 3 out of 12.", correct: "25%", input: "text", accept: ["25"], hint: "Divide the part by the whole, then multiply by 100.", explanation: "3 ÷ 12 × 100 = 25%." },
+    ],
+};
+
 export function upperMathsPool(id) {
     const build = upperMathsPools[id];
     if (!build) throw new Error(`No upper maths pool: ${id}`);
-    if (!built.has(id)) built.set(id, build());
+    if (!built.has(id)) built.set(id, [...build(), ...(TYPED_EXTRAS[id] || [])]);
     return built.get(id);
 }

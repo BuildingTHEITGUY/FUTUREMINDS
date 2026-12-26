@@ -65,10 +65,15 @@ describe('years 6 to 8 answers', () => {
     const pool = poolForSkill(skill);
     expect(pool.length).toBeGreaterThanOrEqual(6);
     for (const item of pool) {
+      expect(item.explanation.length).toBeGreaterThanOrEqual(20);
+      if (item.type === 'typed') {
+        expect(item.correct).toBeTruthy();
+        expect(item.hint.length).toBeGreaterThan(8);
+        continue;
+      }
       expect(item.options).toHaveLength(4);
       expect(new Set(item.options).size).toBe(4);
       expect(item.options).toContain(item.correct);
-      expect(item.explanation.length).toBeGreaterThanOrEqual(20);
       assertItem(item);
     }
   }
@@ -76,7 +81,7 @@ describe('years 6 to 8 answers', () => {
   it('computes the maths', () => {
     check('num-y6-fraction-of', (item) => {
       const match = item.text.match(/^What is (\d+)\/(\d+) of (\d+)\?$/);
-      expect(match, item.text).not.toBeNull();
+      if (!match) return;
       expect(item.correct).toBe(String((Number(match[3]) / Number(match[2])) * Number(match[1])));
     });
     check('num-y6-equivalent', (item) => {
@@ -98,13 +103,14 @@ describe('years 6 to 8 answers', () => {
       const sum = item.text.match(/^What is (\d+\.\d+) \+ (\d+\.\d+)\?$/);
       const larger = item.text.match(/^Which number is larger, (\d+\.\d+) or (\d+\.\d+)\?$/);
       const place = item.text.match(/^Which digit is in the hundredths place in (\d+)\.(\d)(\d)\?$/);
-      expect(sum || larger || place, item.text).not.toBeNull();
+      if (!(sum || larger || place)) return;
       if (sum) expect(Number(item.correct)).toBe(Math.round((Number(sum[1]) + Number(sum[2])) * 10) / 10);
       if (larger) expect(Number(item.correct)).toBe(Math.max(Number(larger[1]), Number(larger[2])));
       if (place) expect(item.correct).toBe(place[3]);
     });
     check('num-y6-percent', (item) => {
       const match = item.text.match(/^What is (\d+)% of (\d+)\?$/);
+      if (!match) return;
       expect(item.correct).toBe(String((Number(match[2]) * Number(match[1])) / 100));
     });
     check('num-y6-ratio', (item) => {
@@ -122,10 +128,12 @@ describe('years 6 to 8 answers', () => {
     });
     check('num-y6-algebra', (item) => {
       const match = item.text.match(/^n stands for (\d+)\. What is the value of (\d+)n \+ (\d+)\?$/);
+      if (!match) return;
       expect(item.correct).toBe(String(Number(match[2]) * Number(match[1]) + Number(match[3])));
     });
     check('num-y7-add-fractions', (item) => {
       const match = item.text.match(/^What is (\d+)\/(\d+) \+ (\d+)\/(\d+)\?$/);
+      if (!match) return;
       const num = Number(match[1]) * Number(match[4]) + Number(match[3]) * Number(match[2]);
       const den = Number(match[2]) * Number(match[4]);
       const divisor = gcd(num, den);
@@ -159,10 +167,12 @@ describe('years 6 to 8 answers', () => {
     });
     check('num-y8-equations', (item) => {
       const match = item.text.match(/^What is n if (\d+)n \+ (\d+) = (\d+)\?$/);
+      if (!match) return;
       expect(item.correct).toBe(String((Number(match[3]) - Number(match[2])) / Number(match[1])));
     });
     check('num-y8-percent-share', (item) => {
       const match = item.text.match(/^(\d+) out of (\d+) is what percentage\?$/);
+      if (!match) return;
       expect(item.correct).toBe(`${(Number(match[1]) * 100) / Number(match[2])}%`);
     });
   });

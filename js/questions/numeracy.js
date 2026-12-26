@@ -108,7 +108,13 @@ function buildGrade3Pools() {
                     text: `Make this true: ${a} [ ? ] ${b} = ${result}`,
                     correct: op,
                     options: [...OPERATORS],
-                    hint: "Try each sign. Only one of them makes the number after the equals sign.",
+                    hint: op === "+"
+                        ? `Adding ${a} and ${b} is one try. Check whether that lands on ${result}.`
+                        : op === "-"
+                            ? `Taking ${b} away from ${a} is one try. Check whether that lands on ${result}.`
+                            : op === "x"
+                                ? `Multiplying ${a} by ${b} is one try. Check whether that lands on ${result}.`
+                                : `Sharing ${a} into groups of ${b} is one try. Check whether that lands on ${result}.`,
                     explanation: `${a} ${op} ${b} = ${result}. The other signs do not give ${result}.`,
                 });
             }
@@ -150,7 +156,7 @@ function specNumGrade4(alreadyHas, groups) {
         text: `The welcome team needs ${total} cards. They have made ${alreadyHas}. Each friend makes ${perFriend} cards. How many more friends are needed?`,
         correct: String(groups),
         options: [groups, groups + 1, groups - 1, groups + 2].map(String),
-        hint: "First work out how many cards are still needed. Each friend makes 2.",
+        hint: `The team still needs some cards after the ${alreadyHas} already made. Each friend makes ${perFriend}.`,
         explanation: `The team needs ${total} and already has ${alreadyHas}, so ${stillNeeded} cards are still needed. ${stillNeeded} ÷ ${perFriend} = ${groups} friends.`,
     };
 }
@@ -188,7 +194,7 @@ function specNumGrade5(a, b, c) {
         text: `Use PEMDAS: ${a} + ${b} x ${c} = ?`,
         correct: String(answer),
         options: options.map(String),
-        hint: "Multiply before you add. Do not work strictly from left to right.",
+        hint: `Multiply ${b} by ${c} before you add ${a}. Do not work strictly from left to right.`,
         explanation: `First do ${b} x ${c} = ${b * c}. Then add ${a}. ${a} + ${b * c} = ${answer}.`,
     };
 }

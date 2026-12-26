@@ -65,7 +65,7 @@ describe('region grouping', () => {
   it('moves with the arrow keys and skips an empty year', () => {
     const number = regions.filter((region) => region.subject === 'numeracy' && region.strand === 'number');
     const year3 = number.find((region) => region.year === 3);
-    expect(neighborRegion(regions, year3.id, 'ArrowUp')).toBe('numeracy-number-y6');
+    expect(neighborRegion(regions, year3.id, 'ArrowUp')).toBe('numeracy-number-y5');
     expect(neighborRegion(regions, year3.id, 'ArrowDown')).toBe('numeracy-number-y2');
   });
 });

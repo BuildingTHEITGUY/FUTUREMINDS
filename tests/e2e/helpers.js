@@ -113,7 +113,11 @@ export async function startRound(page, subject, grade) {
   }
   await expect(page.locator('#game-screen')).toBeVisible();
   await expect(page.locator('#question-text')).not.toHaveText('Loading question...');
-  await expect(page.locator('#options-container .btn-option')).toHaveCount(4);
+  await expect.poll(async () => {
+    const typed = await page.locator('#options-container .typed-input').count();
+    const choices = await page.locator('#options-container .btn-option').count();
+    return typed === 1 || choices === 4;
+  }).toBe(true);
   await expect(page.locator('#mentor-speech')).not.toHaveText('');
 }
 
@@ -131,6 +135,13 @@ async function clickEnabled(page, predicate) {
 }
 
 export async function answerCorrectly(page) {
+  const typed = page.locator('#options-container .typed-input');
+  if (await typed.count()) {
+    const correct = await page.evaluate(() => currentState.currentQuestion.correct);
+    await typed.fill(String(correct));
+    await typed.press('Enter');
+    return correct;
+  }
   const correct = await page.evaluate(() => currentState.currentQuestion.correct);
   await clickEnabled(page, (choice) => choice === String(correct));
   return correct;
@@ -159,12 +170,19 @@ export async function answerMissionStep(page) {
     return;
   }
   const before = await page.locator('#mission-step-label').innerText();
-  const correct = await page.evaluate(() => String(missionState.question.correct));
-  const index = await page.locator('#mission-options .btn-option').evaluateAll((buttons, key) => {
-    return buttons.findIndex((button) => button.getAttribute('data-choice') === key);
-  }, correct);
-  if (index < 0) throw new Error(`Missing correct choice ${correct}`);
-  await page.keyboard.press(String(index + 1));
+  const typed = page.locator('#mission-options .typed-input');
+  if (await typed.count()) {
+    const correct = await page.evaluate(() => String(missionState.question.correct));
+    await typed.fill(correct);
+    await typed.press('Enter');
+  } else {
+    const correct = await page.evaluate(() => String(missionState.question.correct));
+    const index = await page.locator('#mission-options .btn-option').evaluateAll((buttons, key) => {
+      return buttons.findIndex((button) => button.getAttribute('data-choice') === key);
+    }, correct);
+    if (index < 0) throw new Error(`Missing correct choice ${correct}`);
+    await page.keyboard.press(String(index + 1));
+  }
   await expect.poll(async () => {
     if (await page.locator('#mission-overlay').isVisible()) return 'done';
     const label = await page.locator('#mission-step-label').innerText();

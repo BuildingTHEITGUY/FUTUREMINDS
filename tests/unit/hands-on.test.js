@@ -237,7 +237,7 @@ describe('hands-on content', () => {
   it('accepts only valid hands-on questions, with a working check and hint', () => {
     for (const skill of skills) {
       for (const item of poolForSkill(skill)) {
-        if (!item.type || item.type === 'multiple-choice') continue;
+        if (!item.type || item.type === 'multiple-choice' || item.type === 'typed') continue;
         expect(itemProblem(item), item.text).toBeNull();
         const question = present(item);
         expect(question.correct.length).toBeGreaterThan(0);

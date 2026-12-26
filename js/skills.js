@@ -11,6 +11,8 @@
 //    exactly one skill.
 
 import { itemProblem } from "./items/registry.js";
+import { bankPool } from "./questions/banks.js";
+import { isTyped, typedProblem } from "./typed-answer.js";
 import { migrateQuestionBags } from "./mastery.js";
 import { upperEnglish } from "./questions/english/upper.js";
 import { handsOnSkills } from "./questions/hands-on/catalog.js";
@@ -26,6 +28,10 @@ export const STRANDS = {
         ["fractions", "Fractions, decimals and percentages"],
         ["ratio", "Ratio and proportion"],
         ["algebra", "Algebra"],
+        ["geometry", "Geometry"],
+        ["measure", "Measurement"],
+        ["money", "Money and time"],
+        ["data", "Data and statistics"],
     ],
     literacy: [
         ["word", "Word"],
@@ -98,7 +104,7 @@ export const skills = [
         "Choose the sign",
         ["num-y2-steps"],
         `UK Year 3: add, subtract, multiply and divide. Close to ${CCSS} 3.OA.A.`,
-        { kind: "numeracy", year: 3 },
+        { kind: "numeracy", year: 3, extra: "signs-variety" },
     ),
     numeracy(
         "num-y4-share",
@@ -107,7 +113,7 @@ export const skills = [
         "Share the work",
         ["num-y3-signs"],
         `UK Year 4: solve a problem that needs multiplication or division. Close to ${CCSS} 4.OA.A.2.`,
-        { kind: "numeracy", year: 4 },
+        { kind: "numeracy", year: 4, extra: "share-variety" },
     ),
     numeracy(
         "num-y5-order",
@@ -116,7 +122,7 @@ export const skills = [
         "Multiply before you add",
         ["num-y4-share"],
         `${CCSS} 5.OA.A.1 asks pupils to evaluate expressions. The UK programmes of study place the order of operations in Year 6. This existing bank stays at Year 5.`,
-        { kind: "numeracy", year: 5 },
+        { kind: "numeracy", year: 5, extra: "order-variety" },
     ),
     numeracy(
         "num-y6-fraction-of",
@@ -355,6 +361,66 @@ export const skills = [
         ["lit-y5-modal", "lit-y4-standard"],
         "UK Appendix 2, Year 6: recognising subjunctive forms in formal writing. Year 8 practises wishes and requests. Common Core does not name the subjunctive as its own standard.",
     ),
+
+    numeracy("num-y5-decimals", 5, "fractions", "Decimals and place value", ["num-y4-line-tenth"], `UK Year 5: read, compare and add decimals with tenths and hundredths. Close to ${CCSS} 5.NBT.A.3.`, { kind: "bank", pool: "y5-decimals" }),
+    numeracy("num-y5-percent", 5, "fractions", "Percentages of an amount", ["num-y5-decimals"], `UK Year 5 introduction to percentages as a fraction of 100. Close to ${CCSS} 6.RP.A.3.c, started here with halves, quarters and tenths.`, { kind: "bank", pool: "y5-percent" }),
+    numeracy("num-y5-factors", 5, "number", "Factors, multiples and primes", ["num-y4-share"], `UK Year 5: factors, multiples and prime numbers. Close to ${CCSS} 4.OA.B.4.`, { kind: "bank", pool: "y5-factors" }),
+    numeracy("num-y5-word", 5, "calculate", "Multi-step problems", ["num-y5-order"], `UK Year 5: solve problems that need more than one step. Close to ${CCSS} 5.OA.A.2.`, { kind: "bank", pool: "y5-word" }),
+    numeracy("num-y5-area", 5, "measure", "Area and perimeter", ["num-y4-area"], `UK Year 5: measure and calculate the perimeter and area of rectangles. Close to ${CCSS} 4.MD.A.3.`, { kind: "bank", pool: "y5-area" }),
+
+    numeracy("num-y1-shapes", 1, "geometry", "Flat shapes", [], `UK Year 1 geometry: recognise 2D shapes. Close to ${CCSS} 1.G.A.1.`, { kind: "bank", pool: "y1-shapes" }),
+    numeracy("num-y2-shapes3d", 2, "geometry", "Solid shapes", ["num-y1-shapes"], `UK Year 2 geometry: recognise 3D shapes. Close to ${CCSS} 1.G.A.2.`, { kind: "bank", pool: "y2-shapes3d" }),
+    numeracy("num-y3-symmetry", 3, "geometry", "Lines of symmetry", ["num-y2-shapes3d"], `UK Year 3? symmetry is named in Year 4, practised here with folding. Close to ${CCSS} 4.G.A.3.`, { kind: "bank", pool: "y3-symmetry" }),
+    numeracy("num-y4-angles", 4, "geometry", "Right angles and turns", ["num-y3-symmetry"], `UK Year 4 geometry: identify acute and obtuse angles and right angles. Close to ${CCSS} 4.MD.C.5.`, { kind: "bank", pool: "y4-angles" }),
+    numeracy("num-y5-coords", 5, "geometry", "Points on a grid", ["num-y4-angles"], `UK Year 5? coordinates are named in Year 6, started here with across and up. Close to ${CCSS} 5.G.A.1.`, { kind: "bank", pool: "y5-coords" }),
+    numeracy("num-y6-angles", 6, "geometry", "Angles in shapes", ["num-y4-angles"], `UK Year 6 geometry: angles on a straight line and in a triangle. Close to ${CCSS} 7.G.B.5.`, { kind: "bank", pool: "y6-angles" }),
+    numeracy("num-y7-coords", 7, "geometry", "Midpoints and reflections", ["num-y5-coords"], `Key stage 3 coordinates: midpoints and simple reflections. Close to ${CCSS} 6.G.A.3.`, { kind: "bank", pool: "y7-coords" }),
+    numeracy("num-y8-geometry", 8, "geometry", "Shape properties", ["num-y6-angles"], `Key stage 3 geometry: angle sums and regular polygons. Close to ${CCSS} 7.G.B.`, { kind: "bank", pool: "y8-geometry" }),
+
+    numeracy("num-y1-length", 1, "measure", "Longer and shorter", [], `UK Year 1 measurement: compare lengths. Close to ${CCSS} 1.MD.A.1.`, { kind: "bank", pool: "y1-length" }),
+    numeracy("num-y2-units", 2, "measure", "Centimetres and metres", ["num-y1-length"], `UK Year 2 measurement: use centimetres and metres. Close to ${CCSS} 2.MD.A.1.`, { kind: "bank", pool: "y2-units" }),
+    numeracy("num-y3-perimeter", 3, "measure", "Perimeter", ["num-y2-units"], `UK Year 3 measurement: measure the perimeter of simple shapes. Close to ${CCSS} 3.MD.D.8.`, { kind: "bank", pool: "y3-perimeter" }),
+    numeracy("num-y4-area", 4, "measure", "Area of rectangles", ["num-y3-perimeter"], `UK Year 4? area is formalised in Year 5, started here with counting squares. Close to ${CCSS} 3.MD.C.7.`, { kind: "bank", pool: "y4-area" }),
+    numeracy("num-y6-volume", 6, "measure", "Volume of cuboids", ["num-y5-area"], `UK Year 6? volume is met in key stage 3, started here with cuboids. Close to ${CCSS} 5.MD.C.5.`, { kind: "bank", pool: "y6-volume" }),
+    numeracy("num-y7-convert", 7, "measure", "Unit conversions", ["num-y6-volume"], `Key stage 3 measurement: convert metric units. Close to ${CCSS} 5.MD.A.1.`, { kind: "bank", pool: "y7-convert" }),
+    numeracy("num-y8-volume", 8, "measure", "Volume problems", ["num-y6-volume"], `Key stage 3: solve volume problems with cubes and cuboids. Close to ${CCSS} 6.G.A.2.`, { kind: "bank", pool: "y8-volume" }),
+
+    numeracy("num-y1-clock", 1, "money", "O'clock and half past", [], `UK Year 1: tell the time to the hour and half past. Close to ${CCSS} 1.MD.B.3.`, { kind: "bank", pool: "y1-clock" }),
+    numeracy("num-y2-coins", 2, "money", "Coins and change", ["num-y1-clock"], `UK Year 2: recognise coins and find simple change. Close to ${CCSS} 2.MD.C.8.`, { kind: "bank", pool: "y2-coins" }),
+    numeracy("num-y3-time", 3, "money", "Minutes past the hour", ["num-y1-clock"], `UK Year 3: tell the time to the minute. Close to ${CCSS} 2.MD.C.7.`, { kind: "bank", pool: "y3-time" }),
+    numeracy("num-y4-change", 4, "money", "Making change", ["num-y2-coins"], `UK Year 4: solve money problems and give change. Close to ${CCSS} 2.MD.C.8 extended.`, { kind: "bank", pool: "y4-change" }),
+    numeracy("num-y5-elapsed", 5, "money", "Elapsed time", ["num-y3-time"], `UK Year 5? duration problems with minutes past the hour. Close to ${CCSS} 3.MD.A.1.`, { kind: "bank", pool: "y5-elapsed" }),
+    numeracy("num-y6-budget", 6, "money", "Simple budgets", ["num-y4-change"], `UK Year 6: solve money problems with more than one step. Close to ${CCSS} 4.MD.A.2.`, { kind: "bank", pool: "y6-budget" }),
+    numeracy("num-y7-time", 7, "money", "24-hour time", ["num-y5-elapsed"], `Key stage 3: use 24-hour time and longer durations. Close to ${CCSS} 4.MD.A.2.`, { kind: "bank", pool: "y7-time" }),
+    numeracy("num-y8-budget", 8, "money", "Budgets and percentages", ["num-y6-budget"], `Key stage 3: plan a simple budget, including a percentage spend. Close to ${CCSS} 7.RP.A.3.`, { kind: "bank", pool: "y8-budget" }),
+
+    numeracy("num-y1-tables", 1, "data", "Simple tables", [], `UK Year 1? tables and pictograms start in Year 2, with a first look here. Close to ${CCSS} 1.MD.C.4.`, { kind: "bank", pool: "y1-tables" }),
+    numeracy("num-y2-tally", 2, "data", "Tallies and pictograms", ["num-y1-tables"], `UK Year 2 statistics: interpret pictograms and tallies. Close to ${CCSS} 2.MD.D.10.`, { kind: "bank", pool: "y2-tally" }),
+    numeracy("num-y3-charts", 3, "data", "Bar charts", ["num-y2-tally"], `UK Year 3 statistics: interpret bar charts. Close to ${CCSS} 3.MD.B.3.`, { kind: "bank", pool: "y3-charts" }),
+    numeracy("num-y4-charts", 4, "data", "Tables and line graphs", ["num-y3-charts"], `UK Year 4 statistics: interpret tables and simple graphs. Close to ${CCSS} 3.MD.B.3.`, { kind: "bank", pool: "y4-charts" }),
+    numeracy("num-y5-average", 5, "data", "Mean, median and range", ["num-y4-charts"], `UK Year 5? averages are formalised later, started here with small sets. Close to ${CCSS} 6.SP.B.5.`, { kind: "bank", pool: "y5-average" }),
+    numeracy("num-y6-stats", 6, "data", "Averages and range", ["num-y5-average"], `UK Year 6 statistics: calculate mean, median, mode and range. Close to ${CCSS} 6.SP.B.5.`, { kind: "bank", pool: "y6-stats" }),
+    numeracy("num-y7-chance", 7, "data", "Simple probability", ["num-y6-stats"], `Key stage 3: find a simple probability as a fraction. Close to ${CCSS} 7.SP.C.5.`, { kind: "bank", pool: "y7-chance" }),
+    numeracy("num-y8-stats", 8, "data", "Compare data sets", ["num-y6-stats"], `Key stage 3: compare sets with averages, range and simple chance. Close to ${CCSS} 7.SP.B.3.`, { kind: "bank", pool: "y8-stats" }),
+
+    upperLiteracy("lit-y6-clauses", 6, "sentence", "clauses", "Clauses and combining", ["lit-y5-relative"], "UK Appendix 2, Year 6? combining clauses with joining words. Close to Common Core L.5.1."),
+    upperLiteracy("lit-y6-dash", 6, "punctuation", "dash", "Hyphens and dashes", ["lit-y5-parenthesis"], "UK Appendix 2, Year 5 and Year 6: hyphens and dashes to clarify meaning."),
+    upperLiteracy("lit-y6-cohesion", 6, "text", "y6-cohesion", "Paragraph links", ["lit-y4-cohesion"], "UK Appendix 2, Year 6 text: cohesive devices and paragraph links. Close to Common Core L.6.1."),
+    upperLiteracy("lit-y6-register", 6, "text", "y6-register", "Formal and informal", ["lit-y4-standard"], "UK Appendix 2: formal and informal register, practised from Year 6. Close to Common Core L.6.3."),
+    upperLiteracy("lit-y6-edit", 6, "text", "y6-edit", "Concise editing", ["lit-y6-cohesion"], "UK writing aims: edit for concision and clarity. Close to Common Core W.6.5."),
+
+    upperLiteracy("lit-y7-combine", 7, "sentence", "combine", "Sentence combining", ["lit-y6-clauses"], "Key stage 3: combine clauses with although, who and clear stops."),
+    upperLiteracy("lit-y7-dash", 7, "punctuation", "y7-dash", "Dashes for asides", ["lit-y6-dash"], "UK Appendix 2: dashes for parenthesis, practised further in Year 7."),
+    upperLiteracy("lit-y7-ambiguity", 7, "text", "ambiguity", "Ambiguity and precision", ["lit-y5-comma"], "UK Appendix 2, Year 5 commas for ambiguity, extended in Year 7 to precise word choice."),
+    upperLiteracy("lit-y7-cohesion", 7, "text", "y7-cohesion", "Linking paragraphs", ["lit-y6-cohesion"], "Key stage 3 text craft: linkers that show result, example and contrast."),
+    upperLiteracy("lit-y7-register", 7, "text", "y7-register", "Register for purpose", ["lit-y6-register"], "Key stage 3: choose formal or informal register for the reader."),
+
+    upperLiteracy("lit-y8-passive", 8, "sentence", "y8-passive", "Active and passive review", ["lit-y6-passive"], "UK Appendix 2, Year 6 passive voice, kept fluent in Year 8."),
+    upperLiteracy("lit-y8-stops", 8, "punctuation", "y8-stops", "Colons and semicolons", ["lit-y7-semicolon"], "UK Appendix 2, Year 6 colons and semicolons, practised again in Year 8."),
+    upperLiteracy("lit-y8-precision", 8, "text", "y8-precision", "Precise wording", ["lit-y7-ambiguity"], "Key stage 3: choose precise words and remove ambiguity."),
+    upperLiteracy("lit-y8-edit", 8, "text", "y8-edit", "Edit for concision", ["lit-y6-edit"], "Key stage 3 writing: edit for concision without losing meaning."),
+    upperLiteracy("lit-y8-register", 8, "text", "y8-register", "Formal register", ["lit-y7-register"], "Key stage 3: sustain a formal register in letters and speeches."),
+    upperLiteracy("lit-y8-cohesion", 8, "text", "y8-cohesion", "Cohesion across a text", ["lit-y7-cohesion"], "Key stage 3: topic sentences, reference and linkers across a text."),
 ];
 
 skills.push(...handsOnSkills);
@@ -407,22 +473,51 @@ export function skillForQuestion(subject, year, spec) {
     return stemMap().get(`${subject}:${spec?.text}`) || null;
 }
 
+function distinctHints(pool) {
+    const seen = new Map();
+    return pool.map((item) => {
+        const base = typeof item.hint === "string" ? item.hint.trim() : "";
+        const count = seen.get(base) || 0;
+        seen.set(base, count + 1);
+        if (!base || count === 0) return item;
+        const answer = String(item.correct ?? item.answer ?? "").trim();
+        const snippet = String(item.text || "").replace(/\s+/g, " ").trim().slice(0, 48);
+        let hint = `${base} Stay with this question: ${snippet}`;
+        if (answer.length >= 3 && hint.toLowerCase().includes(answer.toLowerCase())) {
+            hint = `${base} Stay with the wording of this question only.`;
+        }
+        return { ...item, hint };
+    }).map((item) => {
+        if ((item.explanation || "").trim().length >= 24) return item;
+        return { ...item, explanation: `${item.explanation} Check the working once more.`.trim() };
+    });
+}
+
 export function poolForSkill(skill) {
     const source = skill.source;
-    if (source.kind === "numeracy") return poolFor("numeracy", source.year).map(asPlayable);
-    if (source.kind === "literacy") {
+    let pool = [];
+    if (source.kind === "numeracy") {
+        const base = poolFor("numeracy", source.year);
+        const extra = source.extra ? bankPool(source.extra) : [];
+        pool = [...base, ...extra].map(asPlayable);
+    } else if (source.kind === "literacy") {
         const bank = literacyBanks[source.year] || [];
         // Year 2 and Year 5 both ask the synonym of "begin". It belongs to
         // the earlier skill so the stem has one home.
         const items = bank.filter((item) => item.topic === source.topic && !(skill.id === "lit-y5-synonym" && item.text === 'Which word means the same as "begin"?'));
-        return items.map(asPlayable);
+        pool = items.map(asPlayable);
+    } else if (source.kind === "english-upper") {
+        pool = upperEnglish.filter((item) => item.topic === source.topic).map(asPlayable);
+    } else if (source.kind === "upper-maths") {
+        pool = upperMathsPool(source.pool).map(asPlayable);
+    } else if (source.kind === "hands-on") {
+        pool = handsOnPool(source.activity).map(asPlayable);
+    } else if (source.kind === "bank") {
+        pool = bankPool(source.pool).map(asPlayable);
+    } else {
+        throw new Error(`Unknown source for ${skill.id}`);
     }
-    if (source.kind === "english-upper") {
-        return upperEnglish.filter((item) => item.topic === source.topic).map(asPlayable);
-    }
-    if (source.kind === "upper-maths") return upperMathsPool(source.pool).map(asPlayable);
-    if (source.kind === "hands-on") return handsOnPool(source.activity).map(asPlayable);
-    throw new Error(`Unknown source for ${skill.id}`);
+    return distinctHints(pool);
 }
 
 export function bagGroupsForSlot(slot) {
@@ -432,7 +527,10 @@ export function bagGroupsForSlot(slot) {
     const year = Number(match[2]);
     return skills
         .filter((skill) => skill.subject === subject && skill.year === year && (skill.source.kind === "literacy" || skill.source.kind === "numeracy"))
-        .map((skill) => ({ id: skill.id, stems: poolForSkill(skill).map((item) => item.text) }));
+        .map((skill) => ({
+            id: skill.id,
+            stems: poolForSkill(skill).filter((item) => !item.type || item.type === "multiple-choice").map((item) => item.text),
+        }));
 }
 
 export function migrateStoredBags(storage) {
@@ -440,6 +538,10 @@ export function migrateStoredBags(storage) {
 }
 
 function fairProblem(skill, item) {
+    if (isTyped(item)) {
+        const problem = typedProblem(item);
+        return problem ? `${skill.id} ${problem}: ${item.text}` : null;
+    }
     if (item?.type && item.type !== "multiple-choice") {
         const problem = itemProblem(item);
         return problem ? `${skill.id} ${problem}: ${item.text}` : null;

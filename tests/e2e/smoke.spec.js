@@ -44,7 +44,9 @@ for (const subject of subjects) {
       const assertNoErrors = trackErrors(page);
       await startRound(page, subject, grade);
       await answerCorrectly(page);
-      await expect(page.locator('.btn-option.correct')).toBeVisible();
+      const typed = await page.locator('#options-container .typed-input').count();
+      if (typed) await expect(page.locator('#feedback')).toContainText('Correct');
+      else await expect(page.locator('.btn-option.correct')).toBeVisible();
       await expect(page.locator('#score-display')).toHaveText('Score: 10');
       await expect(page.locator('#streak-display')).toHaveText('🔥 Streak: 1');
       assertNoErrors();

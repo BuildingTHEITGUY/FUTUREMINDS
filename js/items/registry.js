@@ -7,6 +7,7 @@ import { dragWordType } from "./drag-word.js";
 import { fractionBarType } from "./fraction-bar.js";
 import { numberLineType } from "./number-line.js";
 import { tapWordType } from "./tap-word.js";
+import { isTyped, typedAnswerMatches, typedHelp } from "../typed-answer.js";
 
 export const ITEM_TYPES = [numberLineType, baseTenType, barModelType, fractionBarType, dragWordType, tapWordType];
 
@@ -39,17 +40,19 @@ export function prepareItem(spec) {
 }
 
 export function answerIsCorrect(question, selected) {
+    if (isTyped(question)) return typedAnswerMatches(selected, question);
     if (!isHandsOn(question)) return selected === question.correct;
     return getType(question.type).check(question, selected);
 }
 
 export function itemHelp(question) {
+    if (isTyped(question)) return typedHelp(question);
     if (!isHandsOn(question)) return "Press 1, 2, 3, or 4, or tap an answer.";
     return getType(question.type).help(question);
 }
 
 // Placement and the grade quick start stay on multiple choice. A hands-on
-// model takes longer than tapping one of four answers, so it is for practice.
+// model or a typed answer takes longer than tapping one of four answers.
 export function forPlacement(items) {
     return (items || []).filter((item) => !item?.type || item.type === "multiple-choice");
 }
