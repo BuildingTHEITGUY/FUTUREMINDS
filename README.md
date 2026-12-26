@@ -9,6 +9,8 @@ The live site is [kids.buildingtheitguy.com](https://kids.buildingtheitguy.com/)
 
 The game is static files: `index.html`, `style.css`, and the modules under `js/`. There is no build step. Serve the folder as-is. The browser loads `js/main.js` as a native module, which needs that server. The Node tooling in this repo is for tests only and is not part of the deployed site.
 
+Early readers can tap Listen to hear Noor's greeting, a question, a worked example, a hint, feedback, or a Leader Mission. Reading uses the browser's own speech, works offline, and is wrapped in `js/read-aloud.js`. Sound on or Muted is stored under `futureminds.audio.v1`. Years 1 and 2 also show a small picture cue beside the question, and the adventure map marks each strand with a simple icon.
+
 Leader missions are short stories with the same mentors. A child answers a few real questions from the skill banks, then makes a values choice that often has more than one good answer. Finishing a mission earns a character badge. Mission progress is stored separately from skill progress.
 
 Question generators live in `js/questions/` (one file per subject, with the English bank split by grade under `js/questions/english/`). Years 6 to 8 add starter banks for fractions, decimals, percentages, ratio, negative numbers, algebra, and later grammar. `js/skills.js` is the skill graph: each skill has an id, a strand, a year, a kid-friendly name, its prerequisites, and the questions that practise it. `js/game.js` holds the round. `js/bag.js` walks a pool in a shuffled order and saves the place in `localStorage`, so a question is not repeated until every other question in that pool has been seen, including after the page is closed. Practising one skill from the map uses a bag for that skill. `js/mastery.js` stores per-skill evidence. `js/schedule.js` mixes frontier skills with spaced review. `js/scoring.js` decides what a right or wrong answer does. Mentors and celebration lines live in `js/cast.js`. Headings on a round say Year, matching the map.
@@ -53,7 +55,7 @@ The notes are strengths first. They say what is going well, name up to three ski
 
 A last-7-days card can be printed, or saved as a PDF from the browser's print dialog. The bars have a table with the same numbers.
 
-Export copies every `futureminds.` key into a JSON file on the device. Import reads a file you choose, checks it, and combines it. Mastery does not go backwards: credits are kept, a lighter hint weight does not replace a fuller one, and a badge or a reward already earned is not removed. Erase asks for a clear confirmation, then removes the Future Minds keys from this browser only.
+The sound setting lives under `futureminds.audio.v1`. Export copies every `futureminds.` key into a JSON file on the device. Import reads a file you choose, checks it, and combines it. Mastery does not go backwards: credits are kept, a lighter hint weight does not replace a fuller one, and a badge or a reward already earned is not removed. Erase asks for a clear confirmation, then removes the Future Minds keys from this browser only.
 
 ## Cast
 

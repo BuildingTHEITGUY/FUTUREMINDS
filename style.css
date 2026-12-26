@@ -251,7 +251,8 @@ button {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 12px 16px;
     margin-bottom: 20px;
 }
 
@@ -260,6 +261,7 @@ button {
     flex-direction: column;
     gap: 6px;
     min-width: 0;
+    flex: 1 1 12rem;
 }
 
 #game-heading {
@@ -2369,6 +2371,7 @@ body.family-open #app {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 12px;
     width: 100%;
 }
@@ -2642,5 +2645,208 @@ body.family-open #app {
     .land-grid {
         grid-column: 2;
         grid-row: 2;
+    }
+}
+
+.home-bar-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.home-bar-tools .grownup-link {
+    margin-left: 0;
+}
+
+.btn-sound,
+.btn-listen {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 3px solid var(--cyan);
+    background: #241c55;
+    color: var(--ink);
+    font-size: 0.95rem;
+    font-weight: 800;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+.btn-sound:hover,
+.btn-listen:hover {
+    background: var(--cyan);
+    color: var(--page);
+    border-color: var(--page);
+}
+
+.btn-listen.is-speaking,
+.btn-sound[aria-pressed="true"] {
+    background: var(--gold);
+    color: var(--page);
+    border-color: var(--page);
+}
+
+.btn-listen.is-muted,
+.btn-sound[data-muted="true"] {
+    border-color: var(--gold);
+}
+
+.btn-listen-compact {
+    flex: 0 0 auto;
+    min-width: 44px;
+    padding: 6px 10px;
+    background: var(--page);
+    color: var(--gold);
+    border-color: var(--page);
+}
+
+.btn-listen-compact:hover {
+    background: #2a2160;
+    color: var(--gold);
+    border-color: var(--page);
+}
+
+.speech-bubble {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.speech-bubble p {
+    margin: 0;
+    flex: 1 1 auto;
+    text-align: left;
+}
+
+.prompt-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+.prompt-tools h2,
+.prompt-tools .mission-lead,
+.prompt-tools .worked-kicker {
+    flex: 1 1 12rem;
+    margin-bottom: 0;
+}
+
+.picture-cue,
+.header-strand-icon,
+.strand-icon,
+.ui-icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+}
+
+.picture-cue {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    background: var(--gold);
+    color: var(--page);
+    border: 3px solid #1a1440;
+}
+
+.picture-cue .ui-icon,
+.header-strand-icon .ui-icon,
+.strand-icon .ui-icon,
+.ui-icon {
+    width: 24px;
+    height: 24px;
+    display: block;
+}
+
+.picture-cue .ui-icon {
+    width: 28px;
+    height: 28px;
+}
+
+.header-strand-icon {
+    margin-right: 8px;
+    color: var(--gold);
+    vertical-align: middle;
+}
+
+.strand-head,
+.map-year h3 {
+    gap: 6px;
+}
+
+.strand-icon {
+    color: var(--gold);
+}
+
+.sound-slot {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.header .sound-slot {
+    width: auto;
+    margin: 0;
+    order: 2;
+}
+
+.header .btn-small {
+    order: 3;
+}
+
+.btn-small .ui-icon,
+.btn-large .ui-icon,
+.btn-hint .ui-icon,
+.btn-hero .ui-icon {
+    width: 22px;
+    height: 22px;
+}
+
+.btn-small,
+.btn-hint,
+.btn-large,
+.btn-hero {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.mission-list > li {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+
+.btn-listen-card {
+    align-self: flex-start;
+}
+
+.worked-step .btn-listen,
+.hint-rung .btn-listen {
+    margin-top: 8px;
+}
+
+#family-sound .btn-sound {
+    margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-listen.is-speaking {
+        outline: 3px solid var(--gold);
     }
 }

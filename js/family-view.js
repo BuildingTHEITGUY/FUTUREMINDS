@@ -3,6 +3,7 @@
 // dialog, which can save a PDF. Files are built on this device.
 
 import { adultGateAccepts, ADULT_GATE } from "./placement.js";
+import { stopSpeech } from "./listen-ui.js";
 import { todayIso } from "./mastery.js";
 import {
     IMPORT_BYTE_LIMIT,
@@ -459,6 +460,7 @@ export function mountFamily(doc, { storage }) {
     }
 
     function hideOthers() {
+        stopSpeech(doc);
         for (const id of SCREENS) doc.getElementById(id)?.classList.add("hidden");
         doc.body.classList.remove("map-open", "missions-open", "mission-open", "studio-open");
     }

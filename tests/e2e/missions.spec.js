@@ -86,7 +86,7 @@ test('the mission list shows every mentor before a badge is earned', async ({ pa
   await openHome(page);
   await page.locator('#btn-missions').click();
   await expect(page.getByRole('heading', { level: 1, name: 'Leader missions' })).toBeVisible();
-  await expect(page.locator('#mission-list button')).toHaveCount(7);
+  await expect(page.locator('#mission-list .mission-card')).toHaveCount(7);
   await expect(page.locator('#badge-shelf [data-earned="false"]')).toHaveCount(7);
   await expect(page.locator('#mission-list')).toContainText('Noor');
   await expect(page.locator('#mission-list')).toContainText('Priya');

@@ -61,6 +61,11 @@ test('home is in English, with landmarks, a focus ring, and no third-party fonts
   expect(skipOutline.width).toBeGreaterThanOrEqual(2);
 
   await page.keyboard.press('Tab');
+  await expect(page.locator('#btn-sound')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#link-family')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#btn-listen-home')).toBeFocused();
   await page.keyboard.press('Tab');
   const subject = page.locator('#btn-hero');
   await expect(subject).toBeFocused();

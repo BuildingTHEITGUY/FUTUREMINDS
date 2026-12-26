@@ -13,6 +13,8 @@ test('a keyboard warm-up finds a starting point and the map shows it', async ({ 
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   await expect(page.locator('#btn-hero')).toBeFocused();
   await page.keyboard.press('Enter');
 
