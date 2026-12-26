@@ -3,6 +3,8 @@
 
 import { cast, portrait, valueLine } from "./cast.js";
 import { isHandsOn, itemHelp, mountItem } from "./items/mount.js";
+import { isTyped } from "./typed-answer.js";
+import { mountTyped } from "./typed-ui.js";
 import { masteryCheer, recordAnswer, saveProgress, todayIso } from "./mastery.js";
 import {
     advance,
@@ -97,6 +99,7 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
     let token = 0;
     let pendingFocus = null;
     let itemHandle = null;
+    let typedHandle = null;
     let handsBusy = false;
 
     const view = doc.defaultView;
@@ -295,8 +298,10 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
             stopLabel: "Stop reading the story",
         });
         itemHandle = null;
+        typedHandle = null;
         handsBusy = false;
         options.classList.remove("hands-on-host");
+        options.classList.remove("typed-host");
         delete options.dataset.itemType;
         if (step.type === "question") {
             const skill = skillById(step.skillId);
@@ -312,7 +317,17 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
                 topic: skill.source?.topic,
             });
             paintHeaderCue(doc, heading, skillLabel, skill);
-            if (isHandsOn(question)) {
+            if (isTyped(question)) {
+                help.textContent = itemHelp(question);
+                options.dataset.itemType = "typed";
+                options.classList.add("typed-host");
+                typedHandle = mountTyped(doc, options, question, {
+                    idPrefix: "mission-typed",
+                    onSubmit(value) {
+                        onTyped(value);
+                    },
+                });
+            } else if (isHandsOn(question)) {
                 help.textContent = itemHelp(question);
                 options.dataset.itemType = question.type;
                 options.classList.add("hands-on-host");
@@ -456,6 +471,38 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
         showNext();
     }
 
+    function onTyped(value) {
+        if (!typedHandle || !run || run.finished) return;
+        const step = currentStep(mission, run);
+        if (!step || step.type !== "question") return;
+        const result = submitQuestion(run, value);
+        const event = masteryEvent(step, result, sessionId, todayIso());
+        let cheer = "";
+        if (event) {
+            const outcome = recordAnswer(progress, event);
+            saveProgress(store, progress);
+            if (outcome.newlyMastered) cheer = masteryCheer(skillById(step.skillId));
+        }
+        speech.textContent = cheer || result.speech;
+        updateStats();
+        if (result.correct) {
+            typedHandle.lock();
+            typedHandle.mark("correct");
+            setFeedback("ok", cheer ? `Correct! ${cheer}` : "Correct!");
+            scheduleAdvance(result.delay);
+            return;
+        }
+        typedHandle.mark("wrong");
+        if (result.retry) {
+            setFeedback("hint", `Not quite. Hint: ${result.hint}`);
+            typedHandle.focus();
+            return;
+        }
+        typedHandle.lock();
+        setFeedback("explain", `The answer is ${run.currentQuestion.correct}. ${result.explanation}`);
+        showNext();
+    }
+
     function onQuestion(button, selected) {
         if (!button || button.disabled || !run || run.finished) return;
         const step = currentStep(mission, run);
@@ -568,7 +615,7 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
             return;
         }
         if (play.classList.contains("hidden") || event.repeat) return;
-        if (run?.currentQuestion && isHandsOn(run.currentQuestion)) return;
+        if (run?.currentQuestion && (isHandsOn(run.currentQuestion) || isTyped(run.currentQuestion))) return;
         const index = "1234".indexOf(event.key);
         if (index === -1) return;
         const button = optionButtons()[index];

@@ -35,6 +35,62 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
     await startRound(page, 'literacy', '5');
   }));
 
+  findings.push(await scan(page, 'typed-answer-question', async () => {
+    await openHome(page);
+    await page.evaluate(() => {
+      const today = new Date();
+      const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const record = {
+        credits: [
+          { session: 'round-a', day: '2020-01-01' },
+          { session: 'round-b', day: '2020-01-02' },
+          { session: 'round-c', day: '2020-01-03' },
+        ],
+        masteredOn: '2020-01-03',
+        intervalDays: 60,
+        dueOn: '2099-01-01',
+      };
+      localStorage.setItem('futureminds.progress.v1', JSON.stringify({
+        version: 1,
+        bagMigrated: true,
+        placementYears: {},
+        skills: {
+          'num-y1-take-away': record,
+          'num-y2-steps': record,
+          'num-y3-signs': record,
+          'num-y4-share': record,
+        },
+      }));
+      localStorage.setItem('futureminds.hints.v1', JSON.stringify({
+        version: 1,
+        skills: { 'num-y5-order': { hintCount: 0, maxLevel: 0, exampleOn: iso, phase: 'independent', hidden: 0 } },
+      }));
+    });
+    await page.reload();
+    await page.locator('#land-numeracy').click();
+    await page.locator('#view-list').click();
+    await page.locator('#map-board button[data-skill="num-y5-order"]').click();
+    await expect(page.locator('#game-screen')).toBeVisible();
+    for (let guard = 0; guard < 80; guard += 1) {
+      if (await page.locator('#meme-overlay').isVisible()) {
+        await page.locator('#btn-continue').click();
+        continue;
+      }
+      if (await page.locator('#options-container .typed-input').count()) break;
+      const question = await page.evaluate(() => window.currentState?.currentQuestion || null);
+      if (!question) {
+        await page.waitForTimeout(200);
+        continue;
+      }
+      if (question.type === 'typed') break;
+      const button = page.locator(`#options-container .btn-option[data-choice="${question.correct}"]`);
+      if (await button.count()) await button.click();
+      await page.waitForTimeout(1100);
+    }
+    await expect(page.locator('#options-container .typed-input')).toBeVisible();
+    await expect(page.locator('label[for="practice-typed-answer"]')).toBeVisible();
+  }));
+
   // Two misses reveal the keyed choice with words as well as colour, and
   // the page waits on Next instead of advancing on a timer.
   findings.push(await scan(page, 'numeracy-grade-1-wrong-answer', async () => {
@@ -303,7 +359,7 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
   });
 
   assertNoErrors();
-  expect(report.screens).toHaveLength(29 + HANDS_ON_TYPES.length);
+  expect(report.screens).toHaveLength(30 + HANDS_ON_TYPES.length);
   if (ENFORCE) {
     expect(report.violations, 'WCAG 2.2 AA violations').toEqual([]);
   }

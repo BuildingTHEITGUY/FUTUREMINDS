@@ -23,6 +23,10 @@ const ICONS = {
     sentence: '<path fill="currentColor" d="M4 6h16v3H4V6zm0 5h12v3H4v-3zm0 5h16v3H4v-3z"/>',
     punctuation: '<path fill="currentColor" d="M8 7h3v6.2c0 2.2-1.1 3.6-3.2 4.3L7 16c1.2-.4 1.8-1.2 1.8-2.4H8V7zm7 0h3v6.2c0 2.2-1.1 3.6-3.2 4.3L14 16c1.2-.4 1.8-1.2 1.8-2.4H15V7z"/>',
     text: '<path fill="currentColor" d="M6 4h9l3 3v13H6V4zm8 1.8V8h2.2L14 5.8zM8 11h8v1.6H8V11zm0 3.2h8V16H8v-1.8z"/>',
+    geometry: '<path fill="currentColor" d="M12 3.5 20.5 19h-17L12 3.5zm0 4.2L7.4 17h9.2L12 7.7z"/>',
+    measure: '<path fill="currentColor" d="M4 8h16v8H4V8zm2 2v4h1.4v-2H9v2h1.4v-3H12v3h1.4v-2H15v2h1.4v-4H6z"/>',
+    money: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M11 7h2v1.2c1.3.3 2.2 1.1 2.2 2.3 0 1.4-1.1 2.1-2.6 2.4l-.6.1c-.7.1-1 .3-1 .7 0 .4.4.7 1.2.7.7 0 1.2-.2 1.6-.6l1.2 1.1c-.6.7-1.5 1.1-2.8 1.2V17h-2v-1.1c-1.4-.3-2.4-1.2-2.4-2.5h2c0 .6.5 1 1.4 1 .8 0 1.2-.3 1.2-.7 0-.4-.3-.6-1.1-.8l-.7-.1C8.8 12.4 8 11.6 8 10.4c0-1.2.9-2 2.2-2.3V7z"/>',
+    data: '<path fill="currentColor" d="M5 18V10h3v8H5zm5.5 0V6h3v12h-3zM16 18v-5h3v5h-3z"/>',
     animal: '<circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/><circle cx="6.2" cy="12.2" r="1.5" fill="currentColor"/><circle cx="17.8" cy="12.2" r="1.5" fill="currentColor"/><ellipse cx="12" cy="14.5" rx="4.2" ry="3.4" fill="currentColor"/>',
 };
 
@@ -32,6 +36,10 @@ export const STRAND_ICON = {
     fractions: "fractions",
     ratio: "ratio",
     algebra: "algebra",
+    geometry: "geometry",
+    measure: "measure",
+    money: "money",
+    data: "data",
     word: "word",
     sentence: "sentence",
     punctuation: "punctuation",
@@ -95,6 +103,10 @@ export function cueLabel(kind) {
         ratio: "A ratio picture",
         algebra: "An algebra picture",
         text: "A text picture",
+        geometry: "A shapes picture",
+        measure: "A measuring picture",
+        money: "A money and time picture",
+        data: "A chart picture",
     };
     return labels[kind] || "A picture cue";
 }

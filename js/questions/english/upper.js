@@ -1,4 +1,5 @@
 import { q } from "./item.js";
+import { upperEnglishMore } from "./upper-more.js";
 
 // Years 6 to 8 grammar, aligned to UK National Curriculum English
 // Appendix 2 (Year 6 introduces the passive, the subjunctive, colons,
@@ -288,4 +289,5 @@ export const upperEnglish = [
         "A formal request with ask that often keeps the plain form of the verb.",
         "The head teacher asks that the door be shut. Be is the formal subjunctive after asks that.",
     ),
+    ...upperEnglishMore,
 ];

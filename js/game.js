@@ -5,6 +5,8 @@ import { cast, cheers, portrait, valueLine } from "./cast.js";
 import { landSnapshot, nextPracticeSkill, playerHasHistory } from "./home-next.js";
 import { forPlacement } from "./items/registry.js";
 import { isHandsOn, itemHelp, mountItem } from "./items/mount.js";
+import { isTyped } from "./typed-answer.js";
+import { mountTyped } from "./typed-ui.js";
 import { renderSkillMap, showMapGuide } from "./map-view.js";
 import { mountMissions, renderBadges } from "./mission-play.js";
 import { loadMissions } from "./missions.js";
@@ -134,6 +136,7 @@ export function createGame(doc, storage) {
     const answerHelp = doc.getElementById("answer-help");
     const optionsContainer = doc.getElementById("options-container");
     let itemHandle = null;
+    let typedHandle = null;
     let handsBusy = false;
     const mentorSpeech = doc.getElementById("mentor-speech");
     const mentorAvatar = doc.getElementById("mentor-avatar");
@@ -296,7 +299,8 @@ export function createGame(doc, storage) {
         optionsContainer.dataset.locked = locked ? "true" : "false";
         const check = optionsContainer.querySelector("[data-hands-key='check']");
         if (check) check.disabled = locked;
-        if (!isHandsOn(state.currentQuestion)) {
+        if (typedHandle) typedHandle.setDisabled(locked);
+        else if (!isHandsOn(state.currentQuestion)) {
             for (const button of optionButtons()) {
                 if (!button.classList.contains("wrong") && !button.classList.contains("correct")) button.disabled = locked;
             }
@@ -333,7 +337,7 @@ export function createGame(doc, storage) {
         if (!fadeFills.querySelector("button:not([disabled])")) {
             lockAnswers(false);
             if (answerHelp) {
-                answerHelp.textContent = isHandsOn(state.currentQuestion)
+                answerHelp.textContent = isHandsOn(state.currentQuestion) || isTyped(state.currentQuestion)
                     ? itemHelp(state.currentQuestion)
                     : "Now finish the last step. Press 1, 2, 3, or 4, or tap an answer.";
             }
@@ -422,9 +426,11 @@ export function createGame(doc, storage) {
         if (answerHelp) answerHelp.textContent = "Tap Next for each step of this worked example.";
         optionsContainer.replaceChildren();
         itemHandle = null;
+        typedHandle = null;
         handsBusy = false;
         delete optionsContainer.dataset.itemType;
         optionsContainer.classList.remove("hands-on-host");
+        optionsContainer.classList.remove("typed-host");
         optionsContainer.inert = false;
         clearFeedback();
         resetHintUi();
@@ -586,8 +592,26 @@ export function createGame(doc, storage) {
         paintQuestionChrome(question.text);
         optionsContainer.replaceChildren();
         itemHandle = null;
+        typedHandle = null;
         handsBusy = false;
         clearFeedback();
+        if (isTyped(question)) {
+            if (answerHelp) answerHelp.textContent = itemHelp(question);
+            optionsContainer.dataset.itemType = "typed";
+            optionsContainer.classList.remove("hands-on-host");
+            optionsContainer.classList.add("typed-host");
+            typedHandle = mountTyped(doc, optionsContainer, question, {
+                idPrefix: "practice-typed",
+                onSubmit(value) {
+                    handleTyped(value);
+                },
+            });
+            if (!gameScreen.classList.contains("hidden")) moveFocus(questionText);
+            mountPracticeScaffold(question);
+            armIdle();
+            return;
+        }
+        optionsContainer.classList.remove("typed-host");
         if (isHandsOn(question)) {
             if (answerHelp) answerHelp.textContent = itemHelp(question);
             optionsContainer.dataset.itemType = question.type;
@@ -938,7 +962,7 @@ export function createGame(doc, storage) {
 
         if (gameScreen.classList.contains("hidden") || event.repeat) return;
         if (state.mode === "example" || state.fillsOpen) return;
-        if (isHandsOn(state.currentQuestion)) return;
+        if (isHandsOn(state.currentQuestion) || isTyped(state.currentQuestion)) return;
         const index = "1234".indexOf(event.key);
         if (index === -1) return;
         const button = optionButtons()[index];
@@ -1004,6 +1028,40 @@ export function createGame(doc, storage) {
         }
         handsBusy = true;
         itemHandle.reveal();
+        setFeedback("explain", `The answer is ${state.currentQuestion.correct}. ${result.explanation}`);
+        nextButton.disabled = false;
+        nextButton.classList.remove("hidden");
+        moveFocus(nextButton);
+    }
+
+    function handleTyped(value) {
+        if (!typedHandle || !state.currentQuestion) return;
+        const firstTry = (state.attempt ?? 0) === 0;
+        const result = applyAnswer(state, value);
+        const cheer = noteOutcome(result, firstTry);
+        if (result.correct) {
+            typedHandle.lock();
+            typedHandle.mark("correct");
+            setFeedback("ok", "Correct!");
+            const view = doc.defaultView;
+            if (view) {
+                view.setTimeout(() => {
+                    if (cheer) showMeme(cheer);
+                    else if (result.celebrate) showMeme();
+                    else continuePractice();
+                }, result.delay);
+            }
+            return;
+        }
+        state.fadeMiss = true;
+        typedHandle.mark("wrong");
+        if (result.retry) {
+            setFeedback("hint", `Not quite. That's part of learning. Hint: ${result.hint}`);
+            if (hintButton) hintButton.classList.add("offered");
+            typedHandle.focus();
+            return;
+        }
+        typedHandle.lock();
         setFeedback("explain", `The answer is ${state.currentQuestion.correct}. ${result.explanation}`);
         nextButton.disabled = false;
         nextButton.classList.remove("hidden");
