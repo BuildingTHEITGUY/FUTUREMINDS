@@ -1,5 +1,6 @@
 import { cast, portrait, valueLine } from "./cast.js";
 import { isNearly, progressPhrase, skillStatus, statusLabel } from "./mastery.js";
+import { paintStrandIcon } from "./listen-ui.js";
 import { skillById, skills, strandLabel, STRANDS } from "./skills.js";
 
 const GUIDE = "Hi! Pick a place to grow.";
@@ -60,6 +61,7 @@ export function renderSkillMap(doc, { subject, progress, today, onChoose, recomm
             if (inStrand.length === 0) continue;
             const strandHeading = doc.createElement("h3");
             strandHeading.textContent = strandLabel(subject, strandId);
+            paintStrandIcon(doc, strandHeading, strandId);
             section.append(strandHeading);
             const list = doc.createElement("ul");
             list.className = "skill-list";

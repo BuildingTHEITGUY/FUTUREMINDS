@@ -3,6 +3,7 @@
 // is a calm miss.
 
 import { cast, portrait, valueLine } from "./cast.js";
+import { attachListen, paintCue, stopSpeech } from "./listen-ui.js";
 import { saveProgress, todayIso } from "./mastery.js";
 import {
     ADULT_GATE,
@@ -219,6 +220,19 @@ export function mountPlacement(doc, hooks) {
         busy = false;
         kicker.textContent = `${subjectLabel(subject)} · Warm-up step ${session.answers.length + 1}`;
         questionHeading.textContent = question.text;
+        paintCue(doc, doc.getElementById("placement-cue"), {
+            year: currentSkill?.year,
+            strand: currentSkill?.strand,
+            name: currentSkill?.name,
+            text: question.text,
+            topic: currentSkill?.source?.topic,
+        });
+        attachListen(doc, questionHeading.parentElement, () => questionHeading.textContent, {
+            id: "btn-listen-placement",
+            label: "Listen to the warm-up question",
+            stopLabel: "Stop reading the warm-up question",
+        });
+        stopSpeech(doc);
         feedback.className = "feedback";
         feedback.replaceChildren();
         options.replaceChildren();
@@ -252,6 +266,7 @@ export function mountPlacement(doc, hooks) {
         if (busy || !session || session.finished || !currentSkill) return;
         if (!unsure && (choice == null || !question)) return;
         busy = true;
+        stopSpeech(doc);
         for (const button of optionButtons()) button.disabled = true;
         unsureButton.disabled = true;
         const hit = !unsure && String(choice) === String(question.correct);
@@ -311,6 +326,7 @@ export function mountPlacement(doc, hooks) {
     }
 
     function goHome() {
+        stopSpeech(doc);
         seq += 1;
         if (timer && view) view.clearTimeout(timer);
         busy = false;
@@ -321,6 +337,7 @@ export function mountPlacement(doc, hooks) {
     }
 
     function goBack() {
+        stopSpeech(doc);
         seq += 1;
         if (timer && view) view.clearTimeout(timer);
         busy = false;

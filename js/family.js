@@ -40,6 +40,7 @@ import {
     unlockedIds,
 } from "./rewards.js";
 import { STRANDS, skills as skillCatalog, strandLabel } from "./skills.js";
+import { AUDIO_KEY, normalizeAudioPrefs } from "./read-aloud.js";
 import { VISITS_KEY, loadVisits, normalizeVisits } from "./visits.js";
 
 export const PRACTICE_LIMIT = 3;
@@ -56,6 +57,7 @@ export const STORE_KEYS = [
     AVATAR_KEY,
     BAG_KEY,
     VISITS_KEY,
+    AUDIO_KEY,
 ];
 
 const STORE_LABELS = {
@@ -67,6 +69,7 @@ const STORE_LABELS = {
     [AVATAR_KEY]: "look",
     [BAG_KEY]: "question order",
     [VISITS_KEY]: "session counts",
+    [AUDIO_KEY]: "sound",
 };
 
 const BLOCKED_KEYS = new Set(["__proto__", "constructor", "prototype"]);
@@ -732,6 +735,7 @@ function cleanKnown(key, value) {
     if (key === REWARDS_KEY) return normalizeRewards(value);
     if (key === AVATAR_KEY) return { ...value };
     if (key === VISITS_KEY) return normalizeVisits(value);
+    if (key === AUDIO_KEY) return normalizeAudioPrefs(value);
     return null;
 }
 
@@ -949,6 +953,9 @@ export function applyImport(storage, payload) {
         }
         if (incoming[REWARDS_KEY]) {
             storage.setItem(REWARDS_KEY, JSON.stringify(mergeRewards(loadRewards(storage), incoming[REWARDS_KEY])));
+        }
+        if (incoming[AUDIO_KEY] && storage.getItem(AUDIO_KEY) == null) {
+            storage.setItem(AUDIO_KEY, JSON.stringify(normalizeAudioPrefs(incoming[AUDIO_KEY])));
         }
         if (incoming[AVATAR_KEY]) {
             const rewards = loadRewards(storage);

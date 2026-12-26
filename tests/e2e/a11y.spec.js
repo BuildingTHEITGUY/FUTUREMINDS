@@ -104,7 +104,7 @@ test('scans WCAG 2.2 AA and records existing violations', async ({ page }) => {
     await openHome(page);
     await page.locator('#btn-missions').click();
     await expect(page.locator('#missions-screen')).toBeVisible();
-    await expect(page.locator('#mission-list button')).toHaveCount(7);
+    await expect(page.locator('#mission-list .mission-card')).toHaveCount(7);
   }));
 
   findings.push(await scan(page, 'mission-question', async () => {

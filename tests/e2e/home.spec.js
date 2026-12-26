@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 function visibleChoices(page) {
-  return page.locator('#subject-screen .home-hero button, #subject-screen .land-grid button, #subject-screen .home-more button');
+  return page.locator('#subject-screen .home-hero button:not(.btn-listen), #subject-screen .land-grid button, #subject-screen .home-more button');
 }
 
 test('a first visit has one start button and hides grown-up items', async ({ page }) => {

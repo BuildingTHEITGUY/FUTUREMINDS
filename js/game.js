@@ -42,6 +42,14 @@ import { renderRewards } from "./rewards-view.js";
 import { createScheduler, dueSkills } from "./schedule.js";
 import { migrateStoredBags, poolForSkill, skillById, skillForQuestion, skills } from "./skills.js";
 import { hideFamilyScreen, mountFamily } from "./family-view.js";
+import {
+    attachListen,
+    mountListenUi,
+    paintCue,
+    paintHeaderCue,
+    stopSpeech,
+    syncButtonLabel,
+} from "./listen-ui.js";
 import { noteVisit } from "./visits.js";
 import { mountWorld } from "./world-view.js";
 
@@ -89,6 +97,7 @@ function subjectName(subject) {
 export function createGame(doc, storage) {
     const state = createState();
     const store = storageFor(doc, storage);
+    mountListenUi(doc, store);
     noteVisit(store, todayIso());
     const progress = loadProgress(store);
     if (!progress.bagMigrated) {
@@ -164,6 +173,8 @@ export function createGame(doc, storage) {
         feedback.replaceChildren();
         nextButton.classList.add("hidden");
         nextButton.disabled = true;
+        doc.getElementById("btn-listen-feedback")?.classList.add("hidden");
+        stopSpeech(doc);
     }
 
     function setFeedback(kind, message) {
@@ -176,6 +187,15 @@ export function createGame(doc, storage) {
         text.className = "feedback-text";
         text.textContent = message;
         feedback.replaceChildren(icon, text);
+        const listen = doc.getElementById("btn-listen-feedback");
+        if (listen) {
+            listen.classList.remove("hidden");
+            attachListen(doc, listen.parentElement, () => feedback.textContent, {
+                id: "btn-listen-feedback",
+                label: "Listen to the feedback",
+                stopLabel: "Stop reading the feedback",
+            });
+        }
     }
 
     function showStatus(button, className, status, symbol) {
@@ -233,7 +253,7 @@ export function createGame(doc, storage) {
         if (hintOffer) hintOffer.textContent = "";
         if (!hintButton) return;
         hintButton.disabled = false;
-        hintButton.textContent = "I need a hint";
+        syncButtonLabel(hintButton, "hint", "I need a hint");
         hintButton.classList.remove("offered");
         hintButton.classList.add("hidden");
     }
@@ -262,6 +282,10 @@ export function createGame(doc, storage) {
             const body = doc.createElement("span");
             body.textContent = item.text;
             li.append(label, body);
+            attachListen(doc, li, () => `${label.textContent} ${body.textContent}`, {
+                label: `Listen to step ${index + 1}`,
+                stopLabel: `Stop reading step ${index + 1}`,
+            });
             workedSteps.append(li);
         });
     }
@@ -394,6 +418,7 @@ export function createGame(doc, storage) {
         gameHeading.innerText = `${subjectName(skill.subject)} · Year ${skill.year}`;
         if (skillLabel) skillLabel.textContent = `Skill: ${skill.name}`;
         questionText.innerText = spec.text;
+        paintQuestionChrome(spec.text);
         if (answerHelp) answerHelp.textContent = "Tap Next for each step of this worked example.";
         optionsContainer.replaceChildren();
         itemHandle = null;
@@ -407,7 +432,7 @@ export function createGame(doc, storage) {
         if (workedSteps) workedSteps.replaceChildren();
         if (fadeFills) fadeFills.replaceChildren();
         if (workedKicker) workedKicker.textContent = "Worked example. Tap Next for the first step.";
-        nextButton.textContent = "Next";
+        syncButtonLabel(nextButton, "example", "Next");
         nextButton.disabled = false;
         nextButton.classList.remove("hidden");
         mentorSpeech.textContent = "Let's walk through one together. Tap Next when you want the next step.";
@@ -427,7 +452,8 @@ export function createGame(doc, storage) {
         paintSteps(example.scaffold.steps.slice(0, example.shown));
         if (workedKicker) workedKicker.textContent = `Worked example. Step ${example.shown} of ${example.scaffold.steps.length}.`;
         announceScaffold(`Step ${example.shown} of ${example.scaffold.steps.length}. ${item.text}`);
-        if (example.shown === example.scaffold.steps.length) nextButton.textContent = "Try one yourself";
+        stopSpeech(doc);
+        if (example.shown === example.scaffold.steps.length) syncButtonLabel(nextButton, "next", "Try one yourself");
         const node = doc.getElementById(`worked-step-${example.shown}`);
         moveFocus(node || nextButton);
     }
@@ -443,7 +469,7 @@ export function createGame(doc, storage) {
         state.example = null;
         state.mode = "practice";
         state.pendingExample = false;
-        nextButton.textContent = "Next";
+        syncButtonLabel(nextButton, "next", "Next");
         nextButton.classList.add("hidden");
         nextButton.disabled = true;
         generateQuestion();
@@ -454,7 +480,7 @@ export function createGame(doc, storage) {
         state.pendingExample = false;
         state.fadeSettled = true;
         state.example = null;
-        nextButton.textContent = "Next";
+        syncButtonLabel(nextButton, "next", "Next");
         if (state.focusSkillId) {
             const skill = skillById(state.focusSkillId);
             const hints = loadHints(store);
@@ -503,7 +529,12 @@ export function createGame(doc, storage) {
         const body = doc.createElement("span");
         body.textContent = rung.text;
         block.append(label, body);
+        attachListen(doc, block, () => `${label.textContent} ${body.textContent}`, {
+            label: `Listen to hint ${state.hintLevel}`,
+            stopLabel: `Stop reading hint ${state.hintLevel}`,
+        });
         hintLadder.append(block);
+        stopSpeech(doc);
         if (state.currentSkillId) {
             const hints = loadHints(store);
             recordHintUse(hints, state.currentSkillId, state.hintLevel);
@@ -514,14 +545,45 @@ export function createGame(doc, storage) {
         mentorSpeech.textContent = "Asking for a hint is a strong move. Use it, then try the step.";
         if (state.hintLevel >= 3) {
             hintButton.disabled = true;
-            hintButton.textContent = "That's the last hint";
+            syncButtonLabel(hintButton, "hint", "That's the last hint");
         }
         moveFocus(block);
         armIdle();
     }
 
+    function currentSkill() {
+        return state.currentSkillId ? skillById(state.currentSkillId) : null;
+    }
+
+    function paintQuestionChrome(text) {
+        const skill = currentSkill();
+        paintCue(doc, doc.getElementById("question-cue"), {
+            year: skill?.year,
+            strand: skill?.strand,
+            name: skill?.name,
+            text,
+            topic: skill?.source?.topic,
+        });
+        paintHeaderCue(doc, gameHeading, skillLabel, skill);
+        attachListen(doc, doc.getElementById("question-text")?.parentElement, () => questionText.textContent, {
+            id: "btn-listen-question",
+            label: "Listen to the question",
+            stopLabel: "Stop reading the question",
+        });
+        attachListen(doc, doc.getElementById("worked-kicker")?.parentElement, () => {
+            const steps = [...(workedSteps?.querySelectorAll(".worked-step") || [])].map((node) => node.textContent).join(" ");
+            return `${workedKicker?.textContent || ""} ${questionText.textContent} ${steps}`.trim();
+        }, {
+            id: "btn-listen-worked",
+            label: "Listen to the worked example",
+            stopLabel: "Stop reading the worked example",
+        });
+        stopSpeech(doc);
+    }
+
     function displayQuestion(question) {
         questionText.innerText = question.text;
+        paintQuestionChrome(question.text);
         optionsContainer.replaceChildren();
         itemHandle = null;
         handsBusy = false;
@@ -1120,6 +1182,7 @@ export function createGame(doc, storage) {
     });
 
     doc.getElementById("btn-quit").addEventListener("click", () => {
+        stopSpeech(doc);
         clearIdle();
         state.mode = "practice";
         state.example = null;
@@ -1136,6 +1199,7 @@ export function createGame(doc, storage) {
 
     nextButton.addEventListener("click", () => {
         if (nextButton.disabled) return;
+        stopSpeech(doc);
         if (state.mode === "example") {
             advanceExample();
             return;
@@ -1186,6 +1250,7 @@ export function createGame(doc, storage) {
         if (skillLabel) skillLabel.textContent = "Hands-on practice";
         showPracticeScreen();
         displayQuestion(question);
+        paintQuestionChrome(question.text);
     }
 
     doc.addEventListener("keydown", onKeyDown);

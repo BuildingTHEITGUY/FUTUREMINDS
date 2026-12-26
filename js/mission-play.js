@@ -22,6 +22,7 @@ import {
     yearLabel,
 } from "./missions.js";
 import { present } from "./question.js";
+import { attachListen, paintCue, paintHeaderCue, stopSpeech, syncButtonLabel } from "./listen-ui.js";
 import { poolForSkill, skillById } from "./skills.js";
 
 export function renderBadges(list, record) {
@@ -136,6 +137,8 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
         feedback.replaceChildren();
         nextButton.classList.add("hidden");
         nextButton.disabled = true;
+        doc.getElementById("btn-listen-mission-feedback")?.classList.add("hidden");
+        stopSpeech(doc);
     }
 
     function setFeedback(kind, message) {
@@ -148,6 +151,15 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
         text.className = "feedback-text";
         text.textContent = message;
         feedback.replaceChildren(icon, text);
+        const listen = doc.getElementById("btn-listen-mission-feedback");
+        if (listen) {
+            listen.classList.remove("hidden");
+            attachListen(doc, listen.parentElement, () => feedback.textContent, {
+                id: "btn-listen-mission-feedback",
+                label: "Listen to the mission feedback",
+                stopLabel: "Stop reading the mission feedback",
+            });
+        }
     }
 
     function showStatus(button, className, status, symbol) {
@@ -224,6 +236,11 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
             button.append(face, copy);
             button.addEventListener("click", () => openMission(item.id));
             row.append(button);
+            const listen = attachListen(doc, row, () => `${item.title}. ${item.blurb}`, {
+                label: `Listen to ${item.title}`,
+                stopLabel: `Stop reading ${item.title}`,
+            });
+            listen?.classList.add("btn-listen-card");
             list.append(row);
         }
         listScreen.classList.remove("hidden");
@@ -272,6 +289,11 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
         lead.textContent = step.lead;
         speech.textContent = person.speech;
         clearFeedback();
+        attachListen(doc, lead.parentElement, () => `${heading.textContent}. ${lead.textContent}`, {
+            id: "btn-listen-mission-lead",
+            label: "Listen to the story",
+            stopLabel: "Stop reading the story",
+        });
         itemHandle = null;
         handsBusy = false;
         options.classList.remove("hands-on-host");
@@ -282,6 +304,14 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
             setQuestion(run, question);
             skillLabel.textContent = `Skill: ${skill.name}`;
             questionText.textContent = question.text;
+            paintCue(doc, doc.getElementById("mission-cue"), {
+                year: skill.year,
+                strand: skill.strand,
+                name: skill.name,
+                text: question.text,
+                topic: skill.source?.topic,
+            });
+            paintHeaderCue(doc, heading, skillLabel, skill);
             if (isHandsOn(question)) {
                 help.textContent = itemHelp(question);
                 options.dataset.itemType = question.type;
@@ -302,12 +332,25 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
             run.currentQuestion = null;
             skillLabel.textContent = "No single right answer. Pick the one you would try.";
             questionText.textContent = step.prompt;
+            const skill = skillById(step.skillId);
+            paintCue(doc, doc.getElementById("mission-cue"), {
+                year: skill?.year || mission.year,
+                strand: skill?.strand,
+                name: skill?.name,
+                text: step.prompt,
+                topic: skill?.source?.topic,
+            });
             help.textContent = helpFor(step.choices.length, true);
             drawOptions(
                 step.choices.map((choice) => ({ value: choice.id, label: choice.text })),
                 onChoice,
             );
         }
+        attachListen(doc, questionText.parentElement, () => questionText.textContent, {
+            id: "btn-listen-mission",
+            label: "Listen to the mission prompt",
+            stopLabel: "Stop reading the mission prompt",
+        });
         if (!play.classList.contains("hidden")) moveFocus(questionText);
     }
 
@@ -328,7 +371,7 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
     }
 
     function showNext() {
-        nextButton.textContent = run && mission && run.index >= mission.steps.length - 1 ? "Finish" : "Next";
+        syncButtonLabel(nextButton, "next", run && mission && run.index >= mission.steps.length - 1 ? "Finish" : "Next");
         nextButton.disabled = false;
         nextButton.classList.remove("hidden");
         moveFocus(nextButton);
@@ -467,6 +510,7 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
     }
 
     function quitPlay() {
+        stopSpeech(doc);
         token += 1;
         const id = mission ? mission.id : null;
         mission = null;
@@ -542,6 +586,7 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
     nextButton.addEventListener("click", () => {
         if (nextButton.disabled) return;
         nextButton.disabled = true;
+        stopSpeech(doc);
         goNext();
     });
     doneButton.addEventListener("click", () => closeDone());

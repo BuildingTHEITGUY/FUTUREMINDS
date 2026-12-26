@@ -16,6 +16,7 @@ import {
     regionState,
     strandsFor,
 } from "./regions.js";
+import { paintStrandIcon } from "./listen-ui.js";
 import { skillById } from "./skills.js";
 
 const SHORT_STRAND = {
@@ -219,6 +220,7 @@ function paintMap(doc, ctx) {
     for (let index = 0; index < strandList.length; index += 1) {
         const head = el(doc, "div", "strand-head");
         head.textContent = SHORT_STRAND[strandList[index].id] || strandList[index].label;
+        paintStrandIcon(doc, head, strandList[index].id);
         head.style.gridColumn = String(index + 2);
         head.style.gridRow = "1";
         grid.append(head);

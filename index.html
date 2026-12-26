@@ -15,14 +15,20 @@
             <section id="subject-screen" class="screen active" aria-labelledby="home-title">
                 <header class="home-bar">
                     <h1 id="home-title" class="home-brand" tabindex="-1">Future Minds</h1>
-                    <a href="#family-screen" id="link-family" class="grownup-link">For grown-ups</a>
+                    <div class="home-bar-tools">
+                        <button id="btn-sound" class="btn-sound" type="button" data-sound-toggle="true" aria-pressed="false" aria-label="Sound on. Mute reading.">Sound on</button>
+                        <a href="#family-screen" id="link-family" class="grownup-link">For grown-ups</a>
+                    </div>
                 </header>
 
                 <div class="home-hero">
                     <div class="hero-stage">
                         <div id="you-home" class="you-avatar hero-you" data-you-avatar></div>
                         <div class="mentor-avatar hero-mentor" id="home-mentor"></div>
-                        <p id="home-speech" class="speech-bubble">Hi! Ready to explore?</p>
+                        <div class="speech-bubble">
+                            <p id="home-speech">Hi! Ready to explore?</p>
+                            <button id="btn-listen-home" class="btn-listen btn-listen-compact" type="button" aria-label="Listen to Noor" aria-pressed="false">Listen</button>
+                        </div>
                     </div>
                     <button id="btn-hero" class="btn-hero" type="button">
                         <svg class="choice-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -206,11 +212,19 @@
                 </div>
 
                 <div class="question-container">
-                    <p id="mission-lead" class="mission-lead"></p>
-                    <h2 id="mission-question" tabindex="-1" aria-describedby="mission-lead mission-help">Loading mission...</h2>
+                    <div class="prompt-tools">
+                        <p id="mission-lead" class="mission-lead"></p>
+                        <button id="btn-listen-mission-lead" class="btn-listen" type="button" aria-label="Listen to the story" aria-pressed="false">Listen</button>
+                    </div>
+                    <div class="prompt-tools">
+                        <span id="mission-cue" class="picture-cue" hidden aria-hidden="true"></span>
+                        <h2 id="mission-question" tabindex="-1" aria-describedby="mission-lead mission-help">Loading mission...</h2>
+                        <button id="btn-listen-mission" class="btn-listen" type="button" aria-label="Listen to the mission prompt" aria-pressed="false">Listen</button>
+                    </div>
                     <p id="mission-help" class="answer-help">Press 1, 2, 3, or 4, or tap an answer.</p>
                     <div id="mission-options" class="options-grid options-stack" role="group" aria-labelledby="mission-question"></div>
                     <div id="mission-feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+                    <button id="btn-listen-mission-feedback" class="btn-listen hidden" type="button" aria-label="Listen to the mission feedback" aria-pressed="false">Listen</button>
                     <button id="btn-mission-next" class="btn-large hidden" type="button" disabled>Next</button>
                 </div>
             </section>
@@ -248,7 +262,11 @@
                     <div id="placement-years" class="year-choices" role="group" aria-label="Begin near a year"></div>
                 </div>
                 <div id="placement-ask" class="question-container hidden">
-                    <h2 id="placement-question" tabindex="-1" aria-describedby="placement-help">Warm-up</h2>
+                    <div class="prompt-tools">
+                        <span id="placement-cue" class="picture-cue" hidden aria-hidden="true"></span>
+                        <h2 id="placement-question" tabindex="-1" aria-describedby="placement-help">Warm-up</h2>
+                        <button id="btn-listen-placement" class="btn-listen" type="button" aria-label="Listen to the warm-up question" aria-pressed="false">Listen</button>
+                    </div>
                     <p id="placement-help" class="answer-help">Press 1, 2, 3, or 4, or tap an answer. Not sure yet is okay.</p>
                     <div id="placement-options" class="options-grid" role="group" aria-labelledby="placement-question"></div>
                     <button id="btn-placement-unsure" class="btn-unsure" type="button">I'm not sure yet</button>
@@ -323,10 +341,17 @@
                 </div>
 
                 <div class="question-container">
-                    <h2 id="question-text" tabindex="-1" aria-describedby="answer-help">Loading question...</h2>
+                    <div class="prompt-tools">
+                        <span id="question-cue" class="picture-cue" hidden aria-hidden="true"></span>
+                        <h2 id="question-text" tabindex="-1" aria-describedby="answer-help">Loading question...</h2>
+                        <button id="btn-listen-question" class="btn-listen" type="button" aria-label="Listen to the question" aria-pressed="false">Listen</button>
+                    </div>
                     <p id="answer-help" class="answer-help">Press 1, 2, 3, or 4, or tap an answer.</p>
                     <div id="worked-panel" class="worked-panel hidden">
-                        <p id="worked-kicker" class="worked-kicker"></p>
+                        <div class="prompt-tools">
+                            <p id="worked-kicker" class="worked-kicker"></p>
+                            <button id="btn-listen-worked" class="btn-listen" type="button" aria-label="Listen to the worked example" aria-pressed="false">Listen</button>
+                        </div>
                         <ol id="worked-steps" class="worked-steps" aria-label="Solution steps"></ol>
                         <div id="fade-fills" class="fade-fills"></div>
                     </div>
@@ -338,6 +363,7 @@
                     <button id="btn-hint" class="btn-small btn-hint hidden" type="button">I need a hint</button>
                     <div id="hint-ladder" class="hint-ladder" aria-live="polite" aria-relevant="additions"></div>
                     <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+                    <button id="btn-listen-feedback" class="btn-listen hidden" type="button" aria-label="Listen to the feedback" aria-pressed="false">Listen</button>
                     <button id="btn-next" class="btn-large hidden" type="button" disabled>Next</button>
                 </div>
             </section>
@@ -359,7 +385,7 @@
                 <div id="family-body"></div>
                 <section id="family-data" class="family-card family-noprint" aria-labelledby="family-data-title">
                     <h2 id="family-data-title">Saved on this device</h2>
-                    <p id="family-privacy">Future Minds stores practice in this browser only. That includes skills and spaced reviews, the starting year, where hints were used, Leader Missions and the choices made, rewards, the look, the order of questions, and a count of sessions per day. There is no name, no account, and no analytics. Nothing is sent to a server. Export copies this same information into a file you keep. Import reads a file you choose and combines it without taking mastery away. Erase removes it from this browser only.</p>
+                    <p id="family-privacy">Future Minds stores practice in this browser only. That includes skills and spaced reviews, the starting year, where hints were used, Leader Missions and the choices made, rewards, the look, the order of questions, a count of sessions per day, and whether reading aloud is muted. There is no name, no account, and no analytics. Nothing is sent to a server. Export copies this same information into a file you keep. Import reads a file you choose and combines it without taking mastery away. Erase removes it from this browser only.</p>
                     <div class="family-actions">
                         <button id="btn-family-export" class="btn-large" type="button">Export a copy</button>
                         <div class="family-import">
