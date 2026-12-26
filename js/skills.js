@@ -440,13 +440,15 @@ export function strandLabel(subject, strand) {
 
 function asPlayable(item) {
     if (item && typeof item.type === "string" && item.type !== "multiple-choice") return { ...item };
-    return {
+    const playable = {
         text: item.text,
         correct: item.correct ?? item.answer,
         options: item.options,
         hint: item.hint,
         explanation: item.explanation,
     };
+    if (item?.visual) playable.visual = item.visual;
+    return playable;
 }
 
 let stemIndex = null;

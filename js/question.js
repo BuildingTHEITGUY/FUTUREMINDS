@@ -20,7 +20,9 @@ export function present(spec) {
     if (!hint || !explanation) {
         throw new Error(`Question needs a hint and an explanation: ${spec.text}`);
     }
-    return { text: spec.text, correct, options, hint, explanation };
+    const shown = { text: spec.text, correct, options, hint, explanation };
+    if (spec.visual) shown.visual = spec.visual;
+    return shown;
 }
 
 // `sample` draws one spec the way the grade's dice do (it may return null
