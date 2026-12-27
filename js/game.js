@@ -14,6 +14,7 @@ import { createSessionId, isMastered, loadProgress, masteryCheer, recordAnswer, 
 import { mountPlacement } from "./placement-play.js";
 import { loadPlacement, recommendedSkills } from "./placement.js";
 import { present } from "./question.js";
+import { mountQuestionVisual } from "./question-visuals.js";
 import { poolFor } from "./questions/index.js";
 import { applyAnswer } from "./scoring.js";
 import {
@@ -133,6 +134,7 @@ export function createGame(doc, storage) {
     const scoreDisplay = doc.getElementById("score-display");
     const streakText = doc.getElementById("streak-text");
     const questionText = doc.getElementById("question-text");
+    const questionVisual = doc.getElementById("question-visual");
     const answerHelp = doc.getElementById("answer-help");
     const optionsContainer = doc.getElementById("options-container");
     let itemHandle = null;
@@ -590,6 +592,7 @@ export function createGame(doc, storage) {
     function displayQuestion(question) {
         questionText.innerText = question.text;
         paintQuestionChrome(question.text);
+        mountQuestionVisual(doc, questionVisual, question.visual);
         optionsContainer.replaceChildren();
         itemHandle = null;
         typedHandle = null;

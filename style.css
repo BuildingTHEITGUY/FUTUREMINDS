@@ -434,6 +434,25 @@ button {
     line-height: 1.4;
 }
 
+.question-visual {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto 18px;
+    overflow: hidden;
+}
+
+.question-visual[hidden] {
+    display: none;
+}
+
+.question-visual-svg {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+    margin: 0 auto;
+}
+
 .options-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -641,6 +660,7 @@ button {
     #placement-start-title { font-size: 1.5rem; }
     .options-grid { grid-template-columns: 1fr; }
     #meme-text { font-size: 2.2rem; }
+    .question-visual-svg { max-width: 100%; }
 }
 
 .dedication {

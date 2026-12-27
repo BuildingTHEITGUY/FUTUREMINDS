@@ -81,7 +81,7 @@ export function typedProblem(spec) {
 export function prepareTyped(spec) {
     const problem = typedProblem(spec);
     if (problem) throw new Error(`${problem}: ${spec?.text || ""}`);
-    return {
+    const prepared = {
         type: "typed",
         text: spec.text,
         correct: collapseTyped(spec.correct),
@@ -90,6 +90,8 @@ export function prepareTyped(spec) {
         hint: spec.hint.trim(),
         explanation: spec.explanation.trim(),
     };
+    if (spec.visual) prepared.visual = spec.visual;
+    return prepared;
 }
 
 export function typedHelp(question) {
