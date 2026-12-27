@@ -4,7 +4,7 @@
 import { cast, portrait, valueLine } from "./cast.js";
 import { isHandsOn, itemHelp, mountItem } from "./items/mount.js";
 import { isTyped } from "./typed-answer.js";
-import { mountTyped } from "./typed-ui.js";
+import { mountTyped, typedValueIsBlank } from "./typed-ui.js";
 import { masteryCheer, recordAnswer, saveProgress, todayIso } from "./mastery.js";
 import {
     advance,
@@ -473,6 +473,10 @@ export function mountMissions(doc, { progress, store, sessionId, bag }) {
 
     function onTyped(value) {
         if (!typedHandle || !run || run.finished) return;
+        if (typedValueIsBlank(value)) {
+            typedHandle.askForAnswer();
+            return;
+        }
         const step = currentStep(mission, run);
         if (!step || step.type !== "question") return;
         const result = submitQuestion(run, value);

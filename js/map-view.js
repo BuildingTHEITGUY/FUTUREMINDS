@@ -1,20 +1,24 @@
 import { cast, portrait, valueLine } from "./cast.js";
-import { isNearly, progressPhrase, skillStatus, statusLabel } from "./mastery.js";
+import { isNearly, skillStatus, statusLabel } from "./mastery.js";
 import { paintStrandIcon } from "./listen-ui.js";
 import { skillById, skills, strandLabel, STRANDS } from "./skills.js";
 
 const GUIDE = "Hi! Pick a place to grow.";
 
-function detailFor(skill, progress, today) {
+function childFriendlyLine(status) {
+    if (status === "locked") return "Finish the skills before this one to open it.";
+    if (status === "due") return "It is time to practise this again.";
+    if (status === "mastered") return "This skill has stuck. You can practise it again.";
+    return "This skill is open. Try it when you are ready.";
+}
+
+export function childSkillDetail(skill, progress, today) {
     const status = skillStatus(skill, progress, today, skills);
-    const record = progress.skills?.[skill.id];
-    const parts = [
-        `${skill.name}. Year ${skill.year}. ${strandLabel(skill.subject, skill.strand)}.`,
-        statusLabel(status) + ".",
-        progressPhrase(record),
-        skill.note,
-    ];
-    return parts.join(" ");
+    return `${skill.name}. Year ${skill.year}. ${childFriendlyLine(status)}`;
+}
+
+function detailFor(skill, progress, today) {
+    return childSkillDetail(skill, progress, today);
 }
 
 function needsLine(skill, progress) {

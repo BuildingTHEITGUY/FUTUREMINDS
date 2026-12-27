@@ -448,11 +448,11 @@ function authored(spec) {
         }
     }
 
-    const pemdas = text.match(/^Use PEMDAS: (\d+) \+ (\d+) x (\d+) = \?$/);
-    if (pemdas) {
-        const a = Number(pemdas[1]);
-        const b = Number(pemdas[2]);
-        const c = Number(pemdas[3]);
+    const bodmas = text.match(/^Use BODMAS: (\d+) \+ (\d+) x (\d+) = \?$/);
+    if (bodmas) {
+        const a = Number(bodmas[1]);
+        const b = Number(bodmas[2]);
+        const c = Number(bodmas[3]);
         const product = b * c;
         if (String(a + product) === answer) {
             return pack(

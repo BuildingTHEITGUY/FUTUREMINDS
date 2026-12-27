@@ -218,10 +218,10 @@ describe('numeracy grade 4', () => {
 });
 
 describe('numeracy grade 5', () => {
-  it('keys the PEMDAS total and not the left-to-right total, for all 60 rolls', () => {
+  it('keys the BODMAS total and not the left-to-right total, for all 60 rolls', () => {
     for (const sequence of combinations([5, 4, 3])) {
       const question = generate(dom, 'generateNumGrade5', sequence);
-      const match = question.text.match(/^Use PEMDAS: (\d+) \+ (\d+) x (\d+) = \?$/);
+      const match = question.text.match(/^Use BODMAS: (\d+) \+ (\d+) x (\d+) = \?$/);
       expect(match, question.text).not.toBeNull();
       const a = Number(match[1]);
       const b = Number(match[2]);

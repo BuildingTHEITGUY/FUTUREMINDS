@@ -41,7 +41,8 @@ export function normalizeSpeechText(input) {
     text = text.replace(/\[\s*\?\s*\]/g, " blank ");
     text = text.replace(/_{2,}/g, " blank ");
     text = text.replace(/(^|[\s,:;])\?(?=($|[\s,.;:!?]))/g, "$1 blank");
-    text = text.replace(/[×x]\s*(?=\d)/gi, " times ");
+    text = text.replace(/×/g, " times ");
+    text = text.replace(/(\d)\s*[xX]\s*(?=\d)/g, "$1 times ");
     text = text.replace(/÷/g, " divided by ");
     text = text.replace(/[=]/g, " equals ");
     text = text.replace(/[+]/g, " plus ");

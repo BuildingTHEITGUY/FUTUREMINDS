@@ -34,7 +34,7 @@ export function loadGame(storage) {
 // Values in `sequence` are the generator's dice, in order. Anything after
 // that (Fisher-Yates, a rejected grade 5 roll) is 0.5, so two calls with
 // the same sequence return the same question. 0.5 is also a real roll:
-// it lands on a fair PEMDAS triple, so a rejected roll always finishes.
+// it lands on a fair BODMAS triple, so a rejected roll always finishes.
 function installRandom(sequence) {
   const original = Math.random;
   let index = 0;

@@ -6,7 +6,7 @@ import { landSnapshot, nextPracticeSkill, playerHasHistory } from "./home-next.j
 import { forPlacement } from "./items/registry.js";
 import { isHandsOn, itemHelp, mountItem } from "./items/mount.js";
 import { isTyped } from "./typed-answer.js";
-import { mountTyped } from "./typed-ui.js";
+import { mountTyped, typedValueIsBlank } from "./typed-ui.js";
 import { renderSkillMap, showMapGuide } from "./map-view.js";
 import { mountMissions, renderBadges } from "./mission-play.js";
 import { loadMissions } from "./missions.js";
@@ -1039,6 +1039,10 @@ export function createGame(doc, storage) {
 
     function handleTyped(value) {
         if (!typedHandle || !state.currentQuestion) return;
+        if (typedValueIsBlank(value)) {
+            typedHandle.askForAnswer();
+            return;
+        }
         const firstTry = (state.attempt ?? 0) === 0;
         const result = applyAnswer(state, value);
         const cheer = noteOutcome(result, firstTry);
@@ -1126,6 +1130,18 @@ export function createGame(doc, storage) {
         }
     }
 
+    function prepareMapFolds() {
+        let small = false;
+        try {
+            small = Boolean(doc.defaultView?.matchMedia?.("(max-width: 719px)")?.matches);
+        } catch {
+            small = false;
+        }
+        for (const fold of doc.querySelectorAll("#map-screen details.map-fold")) {
+            fold.open = !small;
+        }
+    }
+
     const world = mountWorld(doc, {
         onView(next) {
             mapView = next;
@@ -1191,6 +1207,7 @@ export function createGame(doc, storage) {
         startScreen?.classList.add("hidden");
         gameScreen.classList.add("hidden");
         paintMap();
+        prepareMapFolds();
         mapScreen.classList.remove("hidden");
         doc.body.classList.add("map-open");
         const yearHeading = extras.year ? doc.getElementById(`map-year-${mapSubject}-${extras.year}`) : null;

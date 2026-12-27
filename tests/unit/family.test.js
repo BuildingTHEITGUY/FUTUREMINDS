@@ -489,6 +489,7 @@ describe('dashboard model', () => {
     expect(model.hints.heavy[0].rung).toMatch(/near-complete/);
     expect(model.lookSaved).toBe(true);
     expect(model.starterIntro).toBe(STARTER_INTRO);
+    expect(model.curriculum.some((item) => item.id === 'num-y4-angles' && /Common Core/.test(item.note))).toBe(true);
     const blob = JSON.stringify(model);
     expect(blob).not.toMatch(TONE);
   });
