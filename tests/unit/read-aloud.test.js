@@ -44,6 +44,15 @@ describe('speech text', () => {
     expect(normalizeSpeechText('2, 4, 6, 8, ?')).toBe('2, 4, 6, 8, blank');
     expect(normalizeSpeechText('How many are left?')).toBe('How many are left?');
   });
+
+  it('reads multiplication signs as times and leaves words that end in x', () => {
+    expect(normalizeSpeechText('3 × 4')).toBe('3 times 4');
+    expect(normalizeSpeechText('3 x 4')).toBe('3 times 4');
+    expect(normalizeSpeechText('3x4')).toBe('3 times 4');
+    expect(normalizeSpeechText('Appendix 2')).toBe('Appendix 2');
+    expect(normalizeSpeechText('box 3')).toBe('box 3');
+    expect(normalizeSpeechText('fox 5')).toBe('fox 5');
+  });
 });
 
 describe('audio preferences', () => {

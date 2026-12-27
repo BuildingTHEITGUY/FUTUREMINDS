@@ -177,9 +177,9 @@ export function generateNumGrade4(exclude = []) {
     }, exclude, poolNumGrade4);
 }
 
-const PEMDAS_A = range(2, 6);
-const PEMDAS_B = range(2, 5);
-const PEMDAS_C = range(2, 4);
+const BODMAS_A = range(2, 6);
+const BODMAS_B = range(2, 5);
+const BODMAS_C = range(2, 4);
 
 // Designed misses: do the sum first (left to right), add c on again, and
 // take b off the left-to-right total. Some triples make two of those the
@@ -191,7 +191,7 @@ function specNumGrade5(a, b, c) {
     const options = [answer, leftToRight, answer + c, leftToRight - b];
     if (new Set(options).size !== 4) return null;
     return {
-        text: `Use PEMDAS: ${a} + ${b} x ${c} = ?`,
+        text: `Use BODMAS: ${a} + ${b} x ${c} = ?`,
         correct: String(answer),
         options: options.map(String),
         hint: `Multiply ${b} by ${c} before you add ${a}. Do not work strictly from left to right.`,
@@ -201,9 +201,9 @@ function specNumGrade5(a, b, c) {
 
 export const poolNumGrade5 = cached(() => {
     const pool = [];
-    for (const a of PEMDAS_A) {
-        for (const b of PEMDAS_B) {
-            for (const c of PEMDAS_C) {
+    for (const a of BODMAS_A) {
+        for (const b of BODMAS_B) {
+            for (const c of BODMAS_C) {
                 const spec = specNumGrade5(a, b, c);
                 if (spec) pool.push(spec);
             }
@@ -214,9 +214,9 @@ export const poolNumGrade5 = cached(() => {
 
 export function generateNumGrade5(exclude = []) {
     return drawFair(() => {
-        const a = PEMDAS_A[Math.floor(Math.random() * PEMDAS_A.length)];
-        const b = PEMDAS_B[Math.floor(Math.random() * PEMDAS_B.length)];
-        const c = PEMDAS_C[Math.floor(Math.random() * PEMDAS_C.length)];
+        const a = BODMAS_A[Math.floor(Math.random() * BODMAS_A.length)];
+        const b = BODMAS_B[Math.floor(Math.random() * BODMAS_B.length)];
+        const c = BODMAS_C[Math.floor(Math.random() * BODMAS_C.length)];
         return specNumGrade5(a, b, c);
     }, exclude, poolNumGrade5);
 }

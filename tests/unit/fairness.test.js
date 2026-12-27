@@ -100,7 +100,7 @@ describe('question pools', () => {
     }
   });
 
-  it('drops PEMDAS triples whose designed choices collide, including 2 + 2 x 2', () => {
+  it('drops BODMAS triples whose designed choices collide, including 2 + 2 x 2', () => {
     const banned = ['2 + 2 x 2', '2 + 4 x 3', '3 + 3 x 3'];
     expect(poolNumGrade5().length).toBeGreaterThanOrEqual(6);
     for (const question of poolNumGrade5()) {

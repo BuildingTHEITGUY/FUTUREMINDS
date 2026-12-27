@@ -612,6 +612,16 @@ export function rewardNotes(rewards) {
     };
 }
 
+export function curriculumNotes(catalog = skillCatalog) {
+    return catalog.map((skill) => ({
+        id: skill.id,
+        name: skill.name,
+        year: skill.year,
+        path: pathLabel(skill.subject),
+        note: skill.note,
+    }));
+}
+
 export function dashboardModel(device, today = todayIso(), catalog = skillCatalog) {
     const progress = device.progress || normalizeProgress(null);
     const hints = device.hints || normalizeHints(null);
@@ -632,6 +642,7 @@ export function dashboardModel(device, today = todayIso(), catalog = skillCatalo
         placement: placementNotes(placement),
         rewards: rewardNotes(rewards),
         lookSaved: device.lookSaved === true,
+        curriculum: curriculumNotes(catalog),
     };
 }
 

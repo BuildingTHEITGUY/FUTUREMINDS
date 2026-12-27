@@ -333,6 +333,22 @@ function renderDashboard(doc, model) {
         grown.append(paragraph(doc, "family-copy", "A look is saved on this device. It stays here with the rest of the practice."));
     }
     root.append(grown);
+
+    const curriculum = el(doc, "section", { className: "family-block family-card", attrs: { id: "family-curriculum", "aria-labelledby": "family-curriculum-title" } });
+    curriculum.append(el(doc, "h2", { text: "Curriculum notes", attrs: { id: "family-curriculum-title" } }));
+    curriculum.append(paragraph(doc, "family-copy", "These notes name the school standards behind each skill. They are for grown-ups. Children see the skill name, the year, and a short friendly line."));
+    const notes = el(doc, "details", { className: "family-curriculum" });
+    notes.append(el(doc, "summary", { text: "Show the notes for each skill" }));
+    const noteList = el(doc, "ul", { className: "family-list" });
+    for (const item of model.curriculum || []) {
+        noteList.append(el(doc, "li", {
+            text: `${item.name} (${item.path}, Year ${item.year}). ${item.note}`,
+            attrs: { "data-skill": item.id },
+        }));
+    }
+    notes.append(noteList);
+    curriculum.append(notes);
+    root.append(curriculum);
 }
 
 function reviewTable(doc, rows, caption) {

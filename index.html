@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Future Minds</title>
-    <meta name="description" content="Maths and English games for children, from the foundation years to Year 8. No ads and no account. Progress stays on this device.">
+    <meta name="description" content="Maths and English games for children, from Year 1 to Year 8. No ads and no account. Progress stays on this device.">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -125,41 +125,16 @@
                 <h1 id="map-title" class="map-title" tabindex="-1">Skill map</h1>
                 <p class="map-lead" id="map-lead">Pick a place. Try any skill inside.</p>
                 <p id="grow-note" class="grow-note hidden" role="status"></p>
-                <div class="home-tools">
-                    <button id="btn-look-map" class="btn-small" type="button">Your look</button>
-                    <button id="btn-rewards-map" class="btn-small" type="button">What you've grown</button>
+                <div class="map-switch" role="group" aria-label="Choose a subject on the map">
+                    <button type="button" id="map-numeracy" data-map-subject="numeracy" aria-pressed="true">Numeracy</button>
+                    <button type="button" id="map-literacy" data-map-subject="literacy" aria-pressed="false">Literacy</button>
                 </div>
                 <div class="map-switch" role="group" aria-label="How the map is shown">
                     <button type="button" id="view-world" aria-pressed="true">Adventure map</button>
                     <button type="button" id="view-list" aria-pressed="false">Skill list</button>
                 </div>
-                <div class="mentor-container">
-                    <div class="mentor-avatar" id="map-mentor-avatar"></div>
-                    <div class="you-avatar" id="you-map" data-you-avatar></div>
-                    <div class="mentor-card">
-                        <p class="mentor-name" id="map-mentor-name">Noor</p>
-                        <p class="mentor-value" id="map-mentor-value">Leads with curiosity</p>
-                        <p class="mentor-speech" id="map-mentor-speech">Hi! Pick a place to grow.</p>
-                    </div>
-                </div>
-                <p class="map-cast-label" id="map-cast-label">Your mentors</p>
-                <ul class="mentor-row" id="map-cast" aria-labelledby="map-cast-label"></ul>
-                <h2 id="map-badge-title" class="map-cast-label">Character badges</h2>
-                <ul class="badge-row" id="map-badges" aria-labelledby="map-badge-title"></ul>
-                <div class="map-switch" role="group" aria-label="Choose a subject on the map">
-                    <button type="button" id="map-numeracy" data-map-subject="numeracy" aria-pressed="true">Numeracy</button>
-                    <button type="button" id="map-literacy" data-map-subject="literacy" aria-pressed="false">Literacy</button>
-                </div>
-                <ul class="map-legend">
-                    <li>Learning means the skill is open.</li>
-                    <li>Mastered means careful practice made it stick.</li>
-                    <li>Due for review means it is time to practise again.</li>
-                    <li>Locked means an earlier skill comes first. On the adventure map you can still choose it.</li>
-                    <li>Not started means that place has no practice yet.</li>
-                    <li id="map-legend-next" class="hidden">A good next step is where the warm-up suggests you grow.</li>
-                </ul>
                 <div id="world-wrap">
-                    <p id="world-help" class="map-lead">Arrow keys move. Enter opens a place.</p>
+                    <p id="world-help" class="map-lead keyboard-hint">Arrow keys move. Enter opens a place.</p>
                     <div id="world-scroll">
                         <div id="world-map"></div>
                     </div>
@@ -174,6 +149,41 @@
                     <div id="map-board"></div>
                 </div>
                 <p id="map-detail" class="map-detail" role="status" aria-live="polite"></p>
+                <div class="home-tools">
+                    <button id="btn-look-map" class="btn-small" type="button">Your look</button>
+                    <button id="btn-rewards-map" class="btn-small" type="button">What you've grown</button>
+                </div>
+                <details class="map-fold" id="map-guide-fold" open>
+                    <summary>Noor</summary>
+                    <div class="mentor-container">
+                        <div class="mentor-avatar" id="map-mentor-avatar"></div>
+                        <div class="you-avatar" id="you-map" data-you-avatar></div>
+                        <div class="mentor-card">
+                            <p class="mentor-name" id="map-mentor-name">Noor</p>
+                            <p class="mentor-value" id="map-mentor-value">Leads with curiosity</p>
+                            <p class="mentor-speech" id="map-mentor-speech">Hi! Pick a place to grow.</p>
+                        </div>
+                    </div>
+                </details>
+                <details class="map-fold" id="map-cast-fold" open>
+                    <summary id="map-cast-label">Your mentors</summary>
+                    <ul class="mentor-row" id="map-cast" aria-labelledby="map-cast-label"></ul>
+                </details>
+                <details class="map-fold" id="map-badges-fold" open>
+                    <summary id="map-badge-title">Character badges</summary>
+                    <ul class="badge-row" id="map-badges" aria-labelledby="map-badge-title"></ul>
+                </details>
+                <details class="map-fold" id="map-legend-fold" open>
+                    <summary>Map key</summary>
+                    <ul class="map-legend">
+                        <li>Learning means the skill is open.</li>
+                        <li>Mastered means careful practice made it stick.</li>
+                        <li>Due for review means it is time to practise again.</li>
+                        <li>Locked means an earlier skill comes first. On the adventure map you can still choose it.</li>
+                        <li>Not started means that place has no practice yet.</li>
+                        <li id="map-legend-next" class="hidden">A good next step is where the warm-up suggests you grow.</li>
+                    </ul>
+                </details>
                 <button id="btn-map-back" class="btn-small" type="button">Back</button>
             </section>
 
